@@ -13,7 +13,10 @@
 
 ## 일반용과 프로
 
-일반용은 배경 하나와 물고기 열 마리입니다. 구매한 이메일과 프로 인증키를 설정 창에 넣으면 나머지 배경과 생물, 시계, 달력이 열립니다. 맥과 윈도우에서 같은 키를 씁니다.
+일반용과 프로는 같은 설치 파일을 쓰고, 처음에는 일반용으로 켜집니다.
+
+- **일반용**: 인증키 없이 바로 씁니다. 배경 하나와 물고기 열 마리가 나옵니다.
+- **프로**: **인증키를 발급받아야 쓸 수 있습니다.** 인증키는 구매한 이메일에 맞춰 발급합니다. 설정 창에 그 이메일과 인증키를 함께 넣고 **등록**을 누르면 나머지 배경과 생물, 시계, 달력이 열립니다. 맥과 윈도우에서 같은 키를 씁니다.
 
 ## English
 
@@ -21,6 +24,8 @@ Aquatropia is an ocean screen saver for macOS 11 or later and Windows 10 or late
 
 - **Mac**: unzip, double-click `Aquatropia.saver`, then choose Aquatropia in System Settings. Notarized by Apple.
 - **Windows**: run the setup file. It is not code-signed, so SmartScreen may show a warning.
+
+The Basic edition works without a key. **The Pro edition requires a license key**, issued for your purchase email. Enter that email and the key together in the settings window to unlock the other scenes, sea life, clocks and calendars. The same key works on Mac and Windows.
 
 ## 저작권
 
