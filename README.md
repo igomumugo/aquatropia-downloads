@@ -1,6 +1,6 @@
 # Aquatropia
 
-햇빛이 비친 바다를 담은 맥·윈도우용 화면 보호기입니다. 이 저장소에서는 최신 버전의 설치 파일만 공개합니다. 소스 코드와 이전 버전은 공개하지 않습니다.
+햇빛이 비친 바다를 담은 맥·윈도우용 화면 보호기입니다. 이 저장소에서는 설치 파일만 공개하고, 소스 코드는 공개하지 않습니다. 늘 최신 버전을 써 주세요.
 
 ## 내려받기
 
@@ -20,7 +20,7 @@
 
 ## English
 
-Aquatropia is an ocean screen saver for macOS 11 or later and Windows 10 or later (64-bit). Only the installers of the latest version are published here; source code and earlier versions are not public. Get them from the [latest release](../../releases/latest).
+Aquatropia is an ocean screen saver for macOS 11 or later and Windows 10 or later (64-bit). Only the installers are published here; the source code is not public. Please use the latest version. Get them from the [latest release](../../releases/latest).
 
 - **Mac**: unzip, double-click `Aquatropia.saver`, then choose Aquatropia in System Settings. Notarized by Apple.
 - **Windows**: run the setup file. It is not code-signed, so SmartScreen may show a warning.
