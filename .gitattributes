@@ -1,0 +1,2 @@
+# 깃허브가 릴리스마다 자동으로 붙이는 "Source code" 묶음에 아무 파일도 담지 않음
+* export-ignore
