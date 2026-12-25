@@ -90,7 +90,7 @@
       // 구글 앱스 스크립트는 사전 확인 요청(OPTIONS)에 답하지 않으므로 글자로 보냄
       const r = await fetch(SITE.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: stop.signal }), j = await r.json();
       if (!j.ok) { if (RULES[j.error]) { tell(j.error, RULES[j.error]() || '이 칸을 다시 확인해 주세요.'); (j.error === 'device' ? form.querySelector('[name=device]') : $(j.error)).focus(); } else status.textContent = WHY[j.error] || WHY.server; return; }
-      form.hidden = true; $('done').hidden = false; $('done-no').textContent = j.no ? `접수 번호 ${j.no}` : ''; $('done-text').textContent = `입금 안내를 ${body.email} 주소로 보내 드리겠습니다.`; $('done').focus();
+      form.hidden = true; $('done').hidden = false; $('done-no').textContent = j.no ? `접수 번호 ${j.no}` : ''; $('done-text').textContent = j.sent ? `계좌번호와 예금주 이름을 ${body.email} 주소로 보냈습니다.` : `입금 안내를 ${body.email} 주소로 보내 드리겠습니다.`; $('done').focus();
     } catch (err) {
       status.textContent = '신청이 갔는지 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요. 적은 내용은 그대로 있고, 두 번 눌러도 한 번만 접수됩니다.';
     } finally { clearTimeout(timer); busy = false; send.disabled = false; send.textContent = '구매 신청하기'; }
