@@ -114,7 +114,7 @@
       try {
         // 구글 앱스 스크립트는 사전 확인 요청(OPTIONS)에 답하지 않으므로 글자로 보냄
         const r = await fetch(SITE.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: stop.signal }), j = await r.json();
-        if (!j.ok) { if (RULES[j.error]) { tell(j.error, RULES[j.error]() || by('이 칸을 다시 확인해 주세요.', 'Please check this field again.')); (j.error === 'device' ? form.querySelector('[name=device]') : at(j.error)).focus(); } else { status.textContent = WHY[j.error] || WHY.server; if (/^(over|full|changed)$/.test(j.error)) shut = true; } return; }
+        if (!j.ok) { if (RULES[j.error]) { tell(j.error, RULES[j.error]() || by('이 칸을 다시 확인해 주세요.', 'Please check this field again.')); (j.error === 'device' ? form.querySelector('[name=device]') : at(j.error)).focus(); } else { status.textContent = WHY[j.error] || WHY.server; if (/^(over|full|changed)$/.test(j.error)) { shut = true; if (party) party.stop(); } } return; }
         form.hidden = true; at('done').hidden = false; at('done-no').textContent = j.no ? by(`접수 번호 ${j.no}`, `Order ${j.no}`) : ''; at('done-text').textContent = j.again ? by('이 이메일로 이미 신청하셨습니다. 먼저 받은 신청으로 처리해 드립니다.', 'You have already applied with this email. We will handle your first request.') : party && !party.price
           ? by(`신청을 확인한 뒤 ${body.email} 주소로 인증키를 보내 드립니다. 직접 확인하고 있어서 시간이 조금 걸릴 수 있습니다.`, `We will check your request and send the key to ${body.email}. We do this by hand, so it may take a little while.`) : j.sent
           ? by(`계좌번호와 예금주 이름을 ${body.email} 주소로 보냈습니다.`, `We sent the account number and account holder to ${body.email}. Once we confirm your payment, your key comes to the same address.`)
@@ -140,10 +140,20 @@
     $('event-title').textContent = name; put('s', usual, $('event-price')); put('b', cost, $('event-price'));
     $('event-until').textContent = by(`${when} 신청할 수 있습니다.`, `Open ${when}.`) + (party.left == null ? '' : by(` 남은 자리는 ${party.left}명입니다.`, ` ${party.left} ${party.left === 1 ? 'place' : 'places'} left.`));
     put('strong', name, note); put('span', by(`프로 ${cost}, ${when}`, `Pro ${party.price ? cost : 'for free'}, ${when}`), note);
+    // 남은 시간. 알림은 통째로 링크라, 초마다 바뀌는 글자를 화면 읽기 프로그램이 링크 이름으로 읽지 않게 함
+    const UNIT = by(['일', '시간', '분', '초'], ['days', 'hours', 'min', 'sec']), count = $('event-count'), cells = UNIT.map((u) => { const el = document.createElement('span'), b = document.createElement('b'), t = document.createTextNode(u); el.append(b, t); count.append(el, ' '); return { el, b, t }; });
+    put('span', by('남음', 'left'), count); put('em', '', note); const mini = note.lastChild; mini.setAttribute('aria-hidden', 'true');
+    const show = (sec) => {
+      const v = [Math.floor(sec / 86400), Math.floor(sec / 3600) % 24, Math.floor(sec / 60) % 60, sec % 60], said = v.map((n, i) => { const c = cells[i], num = i > 1 ? String(n).padStart(2, '0') : String(n), unit = n === 1 ? UNIT[i].replace(/s$/, '') : UNIT[i]; c.el.hidden = !i && !n; if (c.b.textContent !== num) c.b.textContent = num; c.t.data = by('', ' ') + unit; return c.el.hidden ? '' : num + by('', ' ') + unit + ' '; });
+      mini.textContent = said.join('') + by('남음', 'left');
+    };
     const buys = all('a.buy[href="#order"]'), open = take(spare[0], 'ev-', party); buys.forEach((a) => { a.href = '#event'; }); [box, note, $('event-tip')].forEach((el) => { el.hidden = false; }); if (location.hash === '#event') box.scrollIntoView({ behavior: 'instant' });
     // 끝나면 안내를 거둠. 신청서를 적던 중이거나 이미 신청한 사람 앞에서는 구역을 치우지 않고 까닭만 알림
-    const end = () => { const left = party.end - now - (performance.now() - born); if (left > 0) { setTimeout(end, Math.min(left, 36e5)); return; } [note, $('event-tip')].forEach((el) => { el.hidden = true; }); buys.forEach((a) => { a.href = '#order'; }); open.shut('over'); if (!open.form.hidden && !all('input:not([type=checkbox]), textarea', open.form).some((x) => x.value) && !open.form.contains(document.activeElement)) box.hidden = true; };
-    const born = performance.now(); end();
+    let timer = 0, done = false;
+    party.stop = () => { done = true; clearTimeout(timer); [note, $('event-tip'), count, $('event-until')].forEach((el) => { el.hidden = true; }); buys.forEach((a) => { a.href = '#order'; }); };
+    // 컴퓨터가 잠든 동안 performance.now가 멈추는 브라우저가 있어, 컴퓨터의 시계로 잰 것과 견주어 더 많이 지난 쪽을 씀
+    const tick = () => { clearTimeout(timer); if (done) return; const left = party.end - now - Math.max(performance.now() - born, Date.now() - wall); if (left > 0) { show(Math.ceil(left / 1000)); timer = setTimeout(tick, left % 1000 || 1000); return; } party.stop(); open.shut('over'); if (!open.form.hidden && !all('input:not([type=checkbox]), textarea', open.form).some((x) => x.value) && !open.form.contains(document.activeElement)) box.hidden = true; };
+    const born = performance.now(), wall = Date.now(); tick(); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   };
   if (SITE.endpoint) fetch(SITE.endpoint).then((r) => r.json()).catch(() => ({})).then((j) => { if (j.event) hold(j.event, j.now); }); // 연결하지 못하면 이벤트가 없는 것으로 봄
 
