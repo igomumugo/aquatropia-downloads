@@ -20,7 +20,7 @@
 <link rel="icon" href="../media/icon.png" type="image/png">
 <link rel="preload" href="../fonts/display-300.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../media/hero.jpg" as="image" fetchpriority="high">
-<link rel="stylesheet" href="../page.css?736094a2">
+<link rel="stylesheet" href="../page.css?e7f8d9d3">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Aquatropia", "inLanguage": "en", "applicationCategory": "DesktopEnhancementApplication", "operatingSystem": "macOS 11 or later, Windows 10 or later", "url": "https://igomumugo.github.io/aquatropia-downloads/en/", "image": "https://igomumugo.github.io/aquatropia-downloads/media/share-en.jpg", "offers": [{"@type": "Offer", "name": "Basic", "price": 0, "priceCurrency": "KRW"}, {"@type": "Offer", "name": "Pro", "price": 19000, "priceCurrency": "KRW"}]}</script>
 </head>
 <body class="deep">
@@ -43,6 +43,7 @@
   <section class="hero" aria-labelledby="hero-title">
     <video class="fill on" id="scene-a" data-loop data-name="hero" muted loop playsinline preload="auto" poster="../media/hero.jpg" aria-hidden="true" tabindex="-1"><source src="../media/hero.mp4" type="video/mp4"></video>
     <video class="fill" id="scene-b" data-loop muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" hidden></video>
+    <a class="event-note" id="event-note" href="#event" hidden></a>
     <div class="hero-words">
       <h1 id="hero-title">Your screen goes idle.<br>The sea moves in.</h1>
       <p>An underwater screen saver where every fish lives by the habits of its species. For Mac and Windows.</p>
@@ -217,11 +218,38 @@
     </div>
   </section>
 
+  <section class="order event" id="event" aria-labelledby="event-title" hidden>
+    <div class="price">
+      <h2 id="event-title"></h2>
+      <p class="won" id="event-price"></p>
+      <p class="once" id="event-until"></p>
+      <ul>
+        <li>Every Pro feature, with no time limit.</li>
+        <li>Use it on every Mac and Windows PC you own. One key covers them all.</li>
+        <li>You can apply once per email address.</li>
+      </ul>
+      <h3>How it works</h3>
+      <ol data-when="free">
+        <li>Send the event form.</li>
+        <li>We check your request and send the key to your email.</li>
+        <li>Enter your email and the key in the settings window and click <b>Unlock</b>.</li>
+      </ol>
+      <ol data-when="sale">
+        <li>Send the event form.</li>
+        <li>You receive the reduced amount and the account number by email.</li>
+        <li>Once we confirm your payment, you receive the key at the same address.</li>
+        <li>Enter your email and the key in the settings window and click <b>Unlock</b>.</li>
+      </ol>
+    </div>
+    <div class="event-form" id="event-form"></div>
+  </section>
+
   <section class="order" id="order" aria-labelledby="order-title">
     <div class="price">
       <h2 id="order-title">Aquatropia Pro</h2>
       <p class="won"><b>₩19,000</b></p>
       <p class="once">You buy it once and the license never expires.</p>
+      <p class="help" id="event-tip" hidden>An event is on now. <a href="#event">See the event form</a></p>
       <ul>
         <li>Use it on every Mac and Windows PC you own. One key covers them all.</li>
         <li>There is no time limit and no yearly fee.</li>
@@ -239,8 +267,8 @@
     </div>
 
     <form id="form" novalidate aria-labelledby="form-title">
-      <h3 id="form-title">Order form for Pro</h3>
-      <p class="fine">You are not charged now. We email you the account number and account holder after you send this form.</p>
+      <h3 id="form-title" data-free="Event form" data-sale="Event form">Order form for Pro</h3>
+      <p class="fine" data-free="There is nothing to pay. We check your request and send the key to your email." data-sale="You are not charged now. We email you the reduced amount and the account number after you send this form.">You are not charged now. We email you the account number and account holder after you send this form.</p>
 
       <div class="field">
         <label for="email">Email</label>
@@ -254,13 +282,13 @@
         <p class="error" id="email2-error"></p>
       </div>
       <div class="field">
-        <label for="name">Payer name</label>
-        <p class="hint" id="name-hint">The sender name that will appear on your bank transfer.</p>
+        <label for="name" data-free="Name">Payer name</label>
+        <p class="hint" id="name-hint" data-free="We use this name to check your request.">The sender name that will appear on your bank transfer.</p>
         <input id="name" name="name" type="text" autocomplete="name" maxlength="40" required aria-describedby="name-hint name-error">
         <p class="error" id="name-error"></p>
       </div>
       <fieldset class="field" id="device" aria-describedby="device-error">
-        <legend>Your computers <span>(the price is the same for both)</span></legend>
+        <legend>Your computers <span data-free="(you can choose both)">(the price is the same for both)</span></legend>
         <div class="picks">
           <label><input type="checkbox" name="device" value="윈도우"><span>Windows</span></label>
           <label><input type="checkbox" name="device" value="맥"><span>Mac</span></label>
@@ -277,20 +305,20 @@
         <label><input type="checkbox" id="agree" name="agree" required aria-describedby="agree-error"><span>I agree to the collection and use of my personal information</span></label>
         <details><summary>What do you collect, and why?</summary>
           <dl>
-            <dt>What we collect</dt><dd>Email, payer name, your computers, and your message</dd>
-            <dt>What it is for</dt><dd>Sending payment details, confirming payment, issuing and sending the key, and answering questions</dd>
-            <dt>How long we keep it</dt><dd>Five years if you buy, as Korea's E-Commerce Act requires. If you don't, we delete it within 90 days.</dd>
+            <dt>What we collect</dt><dd data-free="Email, name, your computers and your message">Email, payer name, your computers, and your message</dd>
+            <dt>What it is for</dt><dd data-free="Checking your request, making and sending your key, and answering questions">Sending payment details, confirming payment, issuing and sending the key, and answering questions</dd>
+            <dt>How long we keep it</dt><dd data-free="If you receive a key, 5 years so that we can find it for you again. If not, we delete it within 90 days.">Five years if you buy, as Korea's E-Commerce Act requires. If you don't, we delete it within 90 days.</dd>
             <dt>Where it is kept</dt><dd>In a Google Sheet (Google LLC) that only the seller can open</dd>
-            <dt>If you don't agree</dt><dd>You are free not to agree, but then we can't take your order.</dd>
+            <dt>If you don't agree</dt><dd data-free="You can choose not to agree, but then we cannot take your request.">You are free not to agree, but then we can't take your order.</dd>
           </dl>
         </details>
         <p class="error" id="agree-error"></p>
       </div>
-      <button class="buy" type="submit" id="send">Send order</button>
+      <button class="buy" type="submit" id="send" data-free="Apply for free" data-sale="Order at the event price">Send order</button>
       <p class="status" id="status" role="status" aria-live="polite"></p>
     </form>
     <div class="done" id="done" tabindex="-1" hidden>
-      <h3>We received your order</h3>
+      <h3 data-free="We received your request" data-sale="We received your order">We received your order</h3>
       <p class="no" id="done-no"></p>
       <p id="done-text"></p>
       <p class="fine">If you can't find the email, please check your spam folder.</p>
@@ -323,7 +351,7 @@
   <p class="saver-out">Move the mouse or press any key to go back</p>
 </div>
 
-<script>window.SITE = {"endpoint": "https://script.google.com/macros/s/AKfycbzqaxIV0g6j98hgAhCgtY6xKVXKypvOsSZqlq_EcSXQC0Nh3cDfF72-eYJXHPVMbl8VsA/exec", "repo": "igomumugo/aquatropia-downloads", "up": "../"};</script>
-<script src="../page.js?736094a2"></script>
+<script>window.SITE = {"endpoint": "https://script.google.com/macros/s/AKfycbzqaxIV0g6j98hgAhCgtY6xKVXKypvOsSZqlq_EcSXQC0Nh3cDfF72-eYJXHPVMbl8VsA/exec", "repo": "igomumugo/aquatropia-downloads", "price": 19000, "up": "../"};</script>
+<script src="../page.js?e7f8d9d3"></script>
 </body>
 </html>

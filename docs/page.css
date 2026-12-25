@@ -1,4 +1,5 @@
 @font-face { font-family: 'Aqua Display'; font-weight: 300; font-display: swap; src: url(fonts/display-300.woff2) format('woff2'); }
+@font-face { font-family: 'Aqua More'; font-weight: 300; font-display: swap; src: url(fonts/more-300.woff2) format('woff2'); }
 @font-face { font-family: 'Aqua Text'; font-weight: 400; font-display: swap; src: url(fonts/text-400.woff2) format('woff2'); }
 @font-face { font-family: 'Aqua Text'; font-weight: 700; font-display: swap; src: url(fonts/text-700.woff2) format('woff2'); }
 
@@ -229,6 +230,19 @@ form .buy { width: 100%; margin-top: 1.75rem; padding-block: 1em; font-size: 1.1
 .trap { position: absolute; left: -200vw; width: 1px; height: 1px; overflow: hidden; }
 .done .no { margin: .5rem 0 1rem; font: 300 clamp(2rem, 4vw, 3rem)/1.3 var(--display); letter-spacing: -.02em; }
 .done .fine { margin-top: .75rem; }
+
+/* 이벤트: 정한 기간에만 보임. 구매 구역과 같은 짜임이고 더 얕고 밝은 바다에 둠 */
+.event { background: linear-gradient(180deg, rgba(8, 84, 104, .84), rgba(6, 66, 86, .7) 45%, rgba(5, 58, 78, .9)), url(media/sea/gbrlane.webp) 50% 45% / cover no-repeat #0a5a70; }
+.event + .order { margin-top: 0; }
+.event .won { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1.25rem; }
+.event .won s { font-size: 1.375rem; text-decoration-thickness: 2px; }
+.event .once { font-size: 1.125rem; }
+.event-note { position: absolute; right: var(--edge); top: 5.75rem; z-index: 4; display: grid; max-width: min(21rem, calc(100% - var(--edge) * 2)); padding: .8rem 1.25rem .9rem; border-radius: var(--round); background: #edf7f6; color: var(--ink); line-height: 1.5; text-decoration: none; }
+.event-note strong { font: 300 1.375rem/1.4 var(--display); letter-spacing: -.02em; }
+.event-note span { font-weight: 700; text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+.event h2, .event-note strong { --display: 'Aqua Display', 'Aqua More', 'AppleMyungjo', 'Batang', serif; } /* 이름은 나중에 정하므로 페이지에 없던 글자도 나옴 */
+.event-note:hover { background: #fff; }
+.price .once + .help { margin: 0 0 1.5rem; }
 
 /* 묻고 답하기 */
 .ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 2rem clamp(2rem, 6vw, 6rem); padding: var(--gap) var(--edge); }

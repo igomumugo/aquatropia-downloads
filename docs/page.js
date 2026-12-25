@@ -85,45 +85,71 @@
     } catch (e) { /* 단추는 최신 릴리스 쪽을 그대로 가리킴 */ }
   }, { rootMargin: '400px' }).observe($('download'));
 
-  // ---- 구매신청서
-  const form = $('form'), send = $('send'), status = $('status'); let busy = false;
-  const RULES = {
-    email: () => { const v = form.email.value.trim(); return !v ? by('이메일을 적어 주세요.', 'Please enter your email.') : !/^[\x21-\x7e]+$/.test(v) ? by('이메일은 영문, 숫자, 기호로만 적어 주세요.', 'Use only English letters, numbers and symbols in the email.') : !/^[^@]+@[^@]+\.[^@.]{2,}$/.test(v) ? by('이메일 주소가 맞는지 확인해 주세요. (예: name@example.com)', 'Please check the email address. (Example: name@example.com)') : ''; },
-    email2: () => (form.email2.value.trim().toLowerCase() === form.email.value.trim().toLowerCase() ? '' : by('위에 적은 이메일과 다릅니다.', 'This is different from the email above.')),
-    name: () => (form.elements.name.value.trim() ? '' : by('입금자 이름을 적어 주세요.', 'Please enter the payer name.')),
-    device: () => (form.querySelector('[name=device]:checked') ? '' : by('쓸 컴퓨터를 하나 이상 골라 주세요.', 'Please choose at least one computer.')),
-    agree: () => (form.agree.checked ? '' : by('동의해 주셔야 신청을 받을 수 있습니다.', 'We need your agreement to take the order.')),
+  // ---- 신청서: 구매신청서와 이벤트 신청서가 함께 씀. 이벤트 신청서의 칸은 이름표(id) 앞에 pre가 붙고, party는 그 이벤트
+  let busy = false;
+  const take = (form, pre, party) => {
+    const at = (id) => $(pre + id), send = at('send'), status = at('status'), press = send.textContent;
+    const RULES = {
+      email: () => { const v = form.email.value.trim(); return !v ? by('이메일을 적어 주세요.', 'Please enter your email.') : !/^[\x21-\x7e]+$/.test(v) ? by('이메일은 영문, 숫자, 기호로만 적어 주세요.', 'Use only English letters, numbers and symbols in the email.') : !/^[^@]+@[^@]+\.[^@.]{2,}$/.test(v) ? by('이메일 주소가 맞는지 확인해 주세요. (예: name@example.com)', 'Please check the email address. (Example: name@example.com)') : ''; },
+      email2: () => (form.email2.value.trim().toLowerCase() === form.email.value.trim().toLowerCase() ? '' : by('위에 적은 이메일과 다릅니다.', 'This is different from the email above.')),
+      name: () => (form.elements.name.value.trim() ? '' : party && !party.price ? by('이름을 적어 주세요.', 'Please enter your name.') : by('입금자 이름을 적어 주세요.', 'Please enter the payer name.')),
+      device: () => (form.querySelector('[name=device]:checked') ? '' : by('쓸 컴퓨터를 하나 이상 골라 주세요.', 'Please choose at least one computer.')),
+      agree: () => (form.agree.checked ? '' : by('동의해 주셔야 신청을 받을 수 있습니다.', 'We need your agreement to take the order.')),
+    };
+    const tell = (k, text) => { at(k + '-error').textContent = text; (k === 'device' ? all('[name=device]', form) : [at(k)]).forEach((el) => { if (text) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); }); return text; };
+    const test = (k) => tell(k, RULES[k]());
+    // 다 적고 나간 칸은 바로 알려 주고, 틀렸던 칸은 고치는 대로 지움
+    Object.keys(RULES).forEach((k) => { const els = k === 'device' ? all('[name=device]', form) : [at(k)]; els.forEach((el) => {
+      el.addEventListener('blur', () => { if (el.type !== 'checkbox' && el.value.trim()) test(k); });
+      el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => { if (at(k + '-error').textContent) test(k); });
+    }); });
+    const WHY = { over: by('이벤트가 끝나서 신청을 받지 않습니다.', 'This event has ended, so we no longer take requests.'), full: by('정한 인원이 모두 차서 신청을 더 받지 않습니다.', 'All places are taken, so we no longer take requests.'), changed: by('이벤트 내용이 바뀌었습니다. 이 페이지를 새로 열어 다시 확인해 주세요.', 'The event details have changed. Please reload this page and check them again.'), busy: by('지금 신청이 몰려 있습니다. 10분쯤 뒤에 다시 눌러 주세요.', 'Many orders are coming in right now. Please try again in about ten minutes.'), server: by('신청을 저장하지 못했습니다. 잠시 뒤에 다시 눌러 주세요.', 'We could not save your order. Please try again in a moment.') };
+    let shut = false; // 이벤트가 끝나면 단추를 잠금
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); if (busy || shut) return;
+      const bad = Object.keys(RULES).filter((k) => test(k)); status.textContent = '';
+      if (bad.length) { (bad[0] === 'device' ? form.querySelector('[name=device]') : at(bad[0])).focus(); return; }
+      const body = { email: form.email.value.trim(), name: form.elements.name.value.trim(), device: all('[name=device]:checked', form).map((d) => d.value), memo: form.memo.value.trim(), agree: true, website: form.website.value, lang: by('ko', 'en'), ...(party ? { event: true, price: party.price } : {}) };
+      busy = true; send.disabled = true; send.textContent = by('보내는 중', 'Sending'); const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 30000);
+      try {
+        // 구글 앱스 스크립트는 사전 확인 요청(OPTIONS)에 답하지 않으므로 글자로 보냄
+        const r = await fetch(SITE.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: stop.signal }), j = await r.json();
+        if (!j.ok) { if (RULES[j.error]) { tell(j.error, RULES[j.error]() || by('이 칸을 다시 확인해 주세요.', 'Please check this field again.')); (j.error === 'device' ? form.querySelector('[name=device]') : at(j.error)).focus(); } else { status.textContent = WHY[j.error] || WHY.server; if (/^(over|full|changed)$/.test(j.error)) shut = true; } return; }
+        form.hidden = true; at('done').hidden = false; at('done-no').textContent = j.no ? by(`접수 번호 ${j.no}`, `Order ${j.no}`) : ''; at('done-text').textContent = j.again ? by('이 이메일로 이미 신청하셨습니다. 먼저 받은 신청으로 처리해 드립니다.', 'You have already applied with this email. We will handle your first request.') : party && !party.price
+          ? by(`신청을 확인한 뒤 ${body.email} 주소로 인증키를 보내 드립니다. 직접 확인하고 있어서 시간이 조금 걸릴 수 있습니다.`, `We will check your request and send the key to ${body.email}. We do this by hand, so it may take a little while.`) : j.sent
+          ? by(`계좌번호와 예금주 이름을 ${body.email} 주소로 보냈습니다.`, `We sent the account number and account holder to ${body.email}. Once we confirm your payment, your key comes to the same address.`)
+          : by(`입금 안내를 ${body.email} 주소로 보내 드리겠습니다.`, `We will send the payment details to ${body.email}.`); at('done').focus();
+      } catch (err) {
+        status.textContent = by('신청이 갔는지 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요. 적은 내용은 그대로 있고, 두 번 눌러도 한 번만 접수됩니다.', 'We could not confirm that your order arrived. Please check your connection and try again. Your answers are still here, and pressing twice places only one order.');
+      } finally { clearTimeout(timer); busy = false; send.disabled = shut; send.textContent = press; }
+    });
+    return { form, shut: (why) => { shut = true; send.disabled = true; status.textContent = WHY[why]; } };
   };
-  const tell = (k, text) => { $(k + '-error').textContent = text; (k === 'device' ? all('[name=device]', form) : [$(k)]).forEach((el) => { if (text) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); }); return text; };
-  const test = (k) => tell(k, RULES[k]());
-  // 다 적고 나간 칸은 바로 알려 주고, 틀렸던 칸은 고치는 대로 지움
-  Object.keys(RULES).forEach((k) => { const els = k === 'device' ? all('[name=device]', form) : [$(k)]; els.forEach((el) => {
-    el.addEventListener('blur', () => { if (el.type !== 'checkbox' && el.value.trim()) test(k); });
-    el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => { if ($(k + '-error').textContent) test(k); });
-  }); });
-  const WHY = { busy: by('지금 신청이 몰려 있습니다. 10분쯤 뒤에 다시 눌러 주세요.', 'Many orders are coming in right now. Please try again in about ten minutes.'), server: by('신청을 저장하지 못했습니다. 잠시 뒤에 다시 눌러 주세요.', 'We could not save your order. Please try again in a moment.') };
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault(); if (busy) return;
-    const bad = Object.keys(RULES).filter((k) => test(k)); status.textContent = '';
-    if (bad.length) { (bad[0] === 'device' ? form.querySelector('[name=device]') : $(bad[0])).focus(); return; }
-    const body = { email: form.email.value.trim(), name: form.elements.name.value.trim(), device: all('[name=device]:checked', form).map((d) => d.value), memo: form.memo.value.trim(), agree: true, website: form.website.value, lang: by('ko', 'en') };
-    busy = true; send.disabled = true; send.textContent = by('보내는 중', 'Sending'); const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 30000);
-    try {
-      // 구글 앱스 스크립트는 사전 확인 요청(OPTIONS)에 답하지 않으므로 글자로 보냄
-      const r = await fetch(SITE.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: stop.signal }), j = await r.json();
-      if (!j.ok) { if (RULES[j.error]) { tell(j.error, RULES[j.error]() || by('이 칸을 다시 확인해 주세요.', 'Please check this field again.')); (j.error === 'device' ? form.querySelector('[name=device]') : $(j.error)).focus(); } else status.textContent = WHY[j.error] || WHY.server; return; }
-      form.hidden = true; $('done').hidden = false; $('done-no').textContent = j.no ? by(`접수 번호 ${j.no}`, `Order ${j.no}`) : ''; $('done-text').textContent = j.sent
-        ? by(`계좌번호와 예금주 이름을 ${body.email} 주소로 보냈습니다.`, `We sent the account number and account holder to ${body.email}. Once we confirm your payment, your key comes to the same address.`)
-        : by(`입금 안내를 ${body.email} 주소로 보내 드리겠습니다.`, `We will send the payment details to ${body.email}.`); $('done').focus();
-    } catch (err) {
-      status.textContent = by('신청이 갔는지 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요. 적은 내용은 그대로 있고, 두 번 눌러도 한 번만 접수됩니다.', 'We could not confirm that your order arrived. Please check your connection and try again. Your answers are still here, and pressing twice places only one order.');
-    } finally { clearTimeout(timer); busy = false; send.disabled = false; send.textContent = by('구매 신청하기', 'Send order'); }
-  });
-  if (!SITE.endpoint) { send.disabled = true; status.textContent = by('구매 신청은 곧 열립니다.', 'Orders open soon.'); }
+
+  // ---- 이벤트: 주인이 정한 기간에만 접수 코드가 알려 줌. 그때만 구매신청서를 본떠 이벤트 신청서를 만들고, 끝나는 시각에 닫음
+  const twin = (el) => { const c = el.cloneNode(true); [c, ...all('*', c)].forEach((x) => { if (x.id) x.id = 'ev-' + x.id; ['for', 'aria-describedby', 'aria-labelledby'].forEach((n) => { if (x.hasAttribute(n)) x.setAttribute(n, x.getAttribute(n).split(' ').map((v) => 'ev-' + v).join(' ')); }); }); return c; };
+  const spare = [twin($('form')), twin($('done'))];
+  take($('form'), '');
+  if (!SITE.endpoint) { $('send').disabled = true; $('status').textContent = by('구매 신청은 곧 열립니다.', 'Orders open soon.'); }
+  const until = (ms) => { const v = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(ms).forEach((q) => { v[q.type] = +q.value; }); const far = new Date().getTimezoneOffset() !== -540;
+    return by(`${far ? '한국 시각으로 ' : ''}${v.month}월 ${v.day}일 ${v.hour}시${v.minute ? ` ${v.minute}분` : ''}까지`, `until ${new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'short', day: 'numeric' }).format(ms)}, ${(v.hour + 11) % 12 + 1}:${String(v.minute).padStart(2, '0')} ${v.hour < 12 ? 'a.m.' : 'p.m.'} (Korea time)`); };
+  const hold = (party, now) => {
+    const box = $('event'), note = $('event-note'), kind = party.price ? 'sale' : 'free', name = by(party.name, party.en), money = (v) => v.toLocaleString('ko-KR'), usual = by(`${money(SITE.price)}원`, `₩${money(SITE.price)}`), cost = party.price ? by(`${money(party.price)}원`, `₩${money(party.price)}`) : by('무료', 'Free'), when = until(party.end);
+    const put = (tag, text, up) => { const el = document.createElement(tag); el.textContent = text; up.append(el); };
+    spare.forEach((el) => { all('[data-free]', el).forEach((x) => { const t = x.dataset[kind]; if (t) x.textContent = t; }); $('event-form').append(el); }); all('[data-when]', box).forEach((el) => { el.hidden = el.dataset.when !== kind; });
+    $('event-title').textContent = name; put('s', usual, $('event-price')); put('b', cost, $('event-price'));
+    $('event-until').textContent = by(`${when} 신청할 수 있습니다.`, `Open ${when}.`) + (party.left == null ? '' : by(` 남은 자리는 ${party.left}명입니다.`, ` ${party.left} ${party.left === 1 ? 'place' : 'places'} left.`));
+    put('strong', name, note); put('span', by(`프로 ${cost}, ${when}`, `Pro ${party.price ? cost : 'for free'}, ${when}`), note);
+    const buys = all('a.buy[href="#order"]'), open = take(spare[0], 'ev-', party); buys.forEach((a) => { a.href = '#event'; }); [box, note, $('event-tip')].forEach((el) => { el.hidden = false; }); if (location.hash === '#event') box.scrollIntoView({ behavior: 'instant' });
+    // 끝나면 안내를 거둠. 신청서를 적던 중이거나 이미 신청한 사람 앞에서는 구역을 치우지 않고 까닭만 알림
+    const end = () => { const left = party.end - now - (performance.now() - born); if (left > 0) { setTimeout(end, Math.min(left, 36e5)); return; } [note, $('event-tip')].forEach((el) => { el.hidden = true; }); buys.forEach((a) => { a.href = '#order'; }); open.shut('over'); if (!open.form.hidden && !all('input:not([type=checkbox]), textarea', open.form).some((x) => x.value) && !open.form.contains(document.activeElement)) box.hidden = true; };
+    const born = performance.now(); end();
+  };
+  if (SITE.endpoint) fetch(SITE.endpoint).then((r) => r.json()).catch(() => ({})).then((j) => { if (j.event) hold(j.event, j.now); }); // 연결하지 못하면 이벤트가 없는 것으로 봄
 
   // ---- 가만히 두면 이 페이지에도 바다가 켜짐. 방문마다 한 번만 저절로 켜지고, 쓰는 중이거나 영상을 보는 중에는 켜지 않음
   const saver = $('saver'), sea = saver.querySelector('video'), IDLE = 30000; let idle = 0, from = null, tick = 0, born = 0, spot = null, behind = [];
-  const writing = () => { const el = document.activeElement; return !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && form.contains(el); };
+  const writing = () => { const el = document.activeElement; return !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !!el.closest('form'); };
   const face = () => { const d = new Date(); $('saver-time').textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
   const wait = () => { clearTimeout(idle); if (!store.get('rested') && !calm.matches) idle = setTimeout(() => { if (document.hidden || writing() || busy || !film.paused || !saver.hidden) wait(); else rest(); }, IDLE); };
   const rest = () => {
