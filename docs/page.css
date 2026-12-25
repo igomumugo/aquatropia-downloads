@@ -61,17 +61,18 @@ button { cursor: pointer; }
 .mark { font: 300 1.5rem/1.2 var(--display); letter-spacing: -.01em; }
 
 /* 첫 화면: 영상 위에 제목, 아래에 골라 볼 다섯 바다. 영상의 아래쪽은 페이지의 물로 녹아듦 */
-.hero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100vh; min-height: 100svh; padding: 6.5rem var(--edge) 1rem; background: var(--reef); color: #fff; overflow: hidden; }
+.hero { --shade: 30%; position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100vh; min-height: 100svh; padding: 6.5rem var(--edge) 1rem; background: var(--reef); color: #fff; overflow: hidden; }
 .fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero .fill { opacity: 0; transition: opacity .9s ease; }
 .hero .fill.on { opacity: 1; }
 .hero::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background:
   linear-gradient(180deg, rgba(3, 34, 54, .74), rgba(3, 34, 54, .4) 9%, rgba(3, 34, 54, 0) 22%),
-  linear-gradient(78deg, rgba(3, 34, 54, .8), rgba(3, 34, 54, .5) 30%, rgba(3, 34, 54, 0) 60%),
+  linear-gradient(78deg, rgba(3, 34, 54, .8), rgba(3, 34, 54, .52) var(--shade), rgba(3, 34, 54, 0) calc(var(--shade) + 32%)),
   linear-gradient(0deg, var(--reef), rgba(10, 74, 98, .9) 13%, rgba(10, 74, 98, .55) 27%, rgba(10, 74, 98, 0) 46%); }
+:lang(en) .hero { --shade: 46%; } /* 영문 제목은 더 길어 그늘도 더 넓게 */
 .hero-words, .dock, .hero-foot { position: relative; z-index: 3; }
 .hero-words { margin: auto 0; padding-bottom: clamp(1.75rem, 4vh, 3.5rem); }
-.hero h1 { font-size: clamp(2.45rem, min(6.4vw, 11.5vh), 6.25rem); line-height: 1.18; letter-spacing: -.035em; }
+.hero h1 { font-size: clamp(2.45rem, min(6.4vw, 11.5vh), 6.25rem); line-height: 1.18; letter-spacing: -.035em; text-shadow: 0 0 .35em rgba(3, 34, 54, .4); }
 .hero-words > p { max-width: 31rem; margin: 1.35rem 0 1.85rem; font-size: 1.1875rem; }
 .dock { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 21rem); align-items: end; gap: 1.25rem clamp(1.5rem, 3.5vw, 3.5rem); }
 .scenes { display: grid; grid-template-columns: repeat(5, minmax(0, 12rem)); gap: clamp(.6rem, 1vw, 1rem); }
@@ -196,6 +197,10 @@ tbody tr:last-child td:nth-child(3) { border-bottom-color: transparent; border-r
 .price li { padding: .3rem 0; }
 .price h3 { margin: 2.5rem 0 .5rem; }
 .price ol { padding-left: 1.4em; }
+.help { max-width: 34rem; margin-top: 1.75rem; padding: 1.15rem 1.4rem; border-radius: var(--round); background: #edf7f6; color: var(--ink); font-size: 1.125rem; font-weight: 700; line-height: 1.7; text-wrap: balance; }
+.help span { white-space: nowrap; }
+.help a { color: var(--water); }
+.help + .fine { margin-top: 1.25rem; color: var(--fg); }
 form, .done { padding: clamp(1.5rem, 3.4vw, 3rem); border-radius: var(--round); background: #fff; }
 .field { margin: 1.6rem 0 0; padding: 0; border: 0; min-width: 0; }
 .field > label, legend { padding: 0; font-weight: 700; }
@@ -271,7 +276,7 @@ footer :focus-visible { outline-color: #fff; }
   .scenes::-webkit-scrollbar { display: none; }
   .stage { min-height: 34rem; }
   .stage > img { height: 72%; }
-  .stage::after { inset: 34% 0 0; background: linear-gradient(0deg, #083f55, #083f55 40%, rgba(8, 63, 85, 0)); }
+  .stage::after { inset: 34% 0 0; background: linear-gradient(0deg, #083f55, #083f55 42%, rgba(8, 63, 85, .72) 64%, rgba(8, 63, 85, 0)); }
   footer p:last-child { margin-left: 0; }
 }
 @media (max-width: 600px) {
