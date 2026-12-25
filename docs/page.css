@@ -273,6 +273,10 @@ footer :focus-visible { outline-color: #fff; }
 .book figure img { width: auto; max-width: min(100%, 34rem); height: auto; border: 1px solid #c4d6d5; border-radius: 16px; }
 .book figure.wide img { max-width: 100%; }
 .book figcaption { padding-top: .6rem; color: var(--soft); font-size: .9375rem; }
+.copy { padding: clamp(2rem, 5vw, 4.5rem) var(--edge) var(--gap); }
+.copy .key { padding: 1rem 1.25rem; border: 2px solid var(--water); border-radius: 12px; background: #fff; font: 700 1.0625rem/1.8 Menlo, Consolas, monospace; overflow-wrap: normal; -webkit-user-select: all; user-select: all; }
+.copy .buy { margin-top: 1.5rem; font-size: 1.1875rem; }
+.copy [role=status] { min-height: 3.5em; font-weight: 700; }
 .book code { padding: .1em .35em; border-radius: 4px; background: var(--shallow); font: .9375em Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 @media (max-width: 860px) {
   .book-body { display: block; }
