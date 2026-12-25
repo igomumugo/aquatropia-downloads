@@ -2,7 +2,7 @@
 
 햇빛이 비친 바다를 담은 맥·윈도우용 화면 보호기입니다. 이 저장소에서는 설치 파일과 소개 페이지만 공개하고, 소스 코드는 공개하지 않습니다. 늘 최신 버전을 써 주세요.
 
-움직이는 바다를 영상으로 보고 프로를 구매하려면 [소개와 구매 신청 페이지](https://igomumugo.github.io/aquatropia-downloads/)를 열어 주세요.
+움직이는 바다를 영상으로 보고 프로를 구매하려면 [소개와 구매 신청 페이지](https://igomumugo.github.io/aquatropia-downloads/)를 열어 주세요. 설치하고 꾸미는 방법은 [사용 설명서](https://igomumugo.github.io/aquatropia-downloads/guide/)에 있습니다.
 
 ## 내려받기
 
@@ -37,9 +37,13 @@
 - **일반용**: 인증키 없이 바로 씁니다. 배경 하나와 물고기 열 마리가 나옵니다.
 - **프로**: **인증키를 발급받아야 쓸 수 있습니다.** 인증키는 구매한 이메일에 맞춰 발급합니다. 설정 창에 그 이메일과 인증키를 함께 넣고 **등록**을 누르면 나머지 배경과 생물, 시계, 달력, 내 음악 넣기가 열립니다. 맥과 윈도우에서 같은 키를 씁니다. 구매는 [구매신청서](https://igomumugo.github.io/aquatropia-downloads/#order)로 신청합니다.
 
+## 문의
+
+궁금한 점, 오류, 바라는 기능은 [musiro@muse.ai](mailto:musiro@muse.ai)로 보내 주세요.
+
 ## English
 
-Aquatropia is an ocean screen saver for macOS 11 or later and Windows 10 or later (64-bit). Only the installers and the [introduction page](https://igomumugo.github.io/aquatropia-downloads/) (in Korean) are published here; the source code is not public. Please use the latest version. Get them from the [latest release](../../releases/latest).
+Aquatropia is an ocean screen saver for macOS 11 or later and Windows 10 or later (64-bit). Only the installers and the [introduction page](https://igomumugo.github.io/aquatropia-downloads/en/) are published here; the source code is not public. See the [user guide](https://igomumugo.github.io/aquatropia-downloads/en/guide/) for how to install it and arrange your sea. Please use the latest version. Get them from the [latest release](../../releases/latest).
 
 - **Mac**: unzip, double-click `Aquatropia.saver`, then choose Aquatropia in System Settings. Notarized by Apple.
 - **Windows**: run the setup file. If a warning appears, see below.
@@ -65,8 +69,14 @@ Before buying Pro, please install the Basic edition first and make sure it runs 
 
 ### Basic and Pro
 
-The Basic edition works without a key. **The Pro edition requires a license key**, issued for your purchase email. Enter that email and the key together in the settings window to unlock the other scenes, sea life, clocks, calendars and playing your own music. The same key works on Mac and Windows.
+The Basic edition works without a key. **The Pro edition requires a license key**, issued for your purchase email. Enter that email and the key together in the settings window to unlock the other scenes, sea life, clocks, calendars and playing your own music. The same key works on Mac and Windows. Order it on the [introduction page](https://igomumugo.github.io/aquatropia-downloads/en/#order).
+
+### Contact
+
+Send questions, problems and feature requests to [musiro@muse.ai](mailto:musiro@muse.ai).
 
 ## 저작권
 
-© 2026 MuMu. All rights reserved. 허락 없이 복제, 배포, 판매, 수정할 수 없습니다. 자세한 내용은 [COPYRIGHT.txt](COPYRIGHT.txt)에 있습니다.
+© 2026 MuMu. All rights reserved. 복제, 배포, 판매, 수정을 절대 금지합니다. 자세한 내용은 [COPYRIGHT.txt](COPYRIGHT.txt)에 있습니다.
+
+Copying, sharing, selling or modifying Aquatropia is strictly prohibited. See [COPYRIGHT.txt](COPYRIGHT.txt) for details.
