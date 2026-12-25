@@ -16,17 +16,39 @@
   calm.addEventListener('change', () => { paused = calm.matches; label(); loops.forEach(run); });
   label();
 
+  // ---- 첫 화면의 바다: 영상 두 겹을 번갈아 씀. 고른 장면의 사진을 다 받은 뒤 위에 겹쳐 나타나게 하고, 다 바뀌면 아래 것을 끔
+  const layers = [$('scene-a'), $('scene-b')]; let front = layers[0], shift = 0, melt = 0;
+  const calmDown = () => { clearTimeout(melt); layers.forEach((v) => { if (v !== front) { v.hidden = true; v.pause(); } }); };
+  all('.scenes input').forEach((r) => r.addEventListener('change', async () => {
+    const mine = ++shift, id = r.value, pic = new Image(); all('#scene-say [data-for]').forEach((p) => { p.hidden = p.dataset.for !== id; });
+    r.parentElement.scrollIntoView({ block: 'nearest', inline: 'nearest' }); pic.src = `${MEDIA}${id}.jpg`; try { await pic.decode(); } catch (e) { return; }
+    if (mine !== shift) return;
+    calmDown(); if (front.dataset.name === id) return;
+    const old = front; front = layers.find((v) => v !== old); front.classList.remove('on'); front.preload = paused ? 'none' : 'auto'; front.poster = pic.src; front.dataset.name = id; front.src = `${MEDIA}${id}.mp4`;
+    old.style.zIndex = 0; front.style.zIndex = 1; front.hidden = false; void front.offsetWidth; front.classList.add('on'); melt = setTimeout(calmDown, 1000);
+  }));
+
   // ---- 소개 영상: 크롬은 아직 받지 않은 영상의 한가운데를 눌러도 재생하지 않으므로, 처음에는 영상 전체를 덮는 단추로 시작함
   const film = $('film'), start = $('film-start'), cover = (on) => { start.hidden = !on; film.controls = !on; };
   cover(true); film.addEventListener('play', () => cover(false));
   start.addEventListener('click', () => { if (film.networkState === 3) film.load(); film.focus({ preventScroll: true }); film.play().catch(() => { if (film.paused) cover(true); }); }); // 받지 못했으면 다시 누를 수 있게 함
 
+  $('film-go').addEventListener('click', () => { film.scrollIntoView({ block: 'center' }); start.click(); });
+
+  // ---- 옆으로 넘기는 줄: 바다와 시계
+  const slide = (rail, back, next, many) => {
+    const step = (n) => rail.scrollBy({ left: n * (many ? rail.clientWidth * .8 : rail.children[1].offsetLeft - rail.children[0].offsetLeft), behavior: calm.matches ? 'auto' : 'smooth' });
+    const ends = () => { back.disabled = rail.scrollLeft < 4; next.disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 4; };
+    back.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1)); rail.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends();
+  };
+  slide($('sea-rail'), $('sea-back'), $('sea-next'), true); slide($('rail'), $('clock-back'), $('clock-next'));
+
   // ---- 바다 고르기: 고른 그림을 다 받은 뒤에 겹쳐 바꿈
   const a = $('sea-a'), b = $('sea-b'); let turn = 0;
   const src = (id) => ({ src: `${MEDIA}sea/${id}.webp`, srcset: `${MEDIA}sea/${id}-s.webp 900w, ${MEDIA}sea/${id}.webp 1920w`, sizes: '100vw' });
   const settle = (name) => { a.src = b.src; a.srcset = b.srcset; a.alt = name; };
-  all('.names input').forEach((r) => r.addEventListener('change', async () => {
-    const mine = ++turn, name = r.nextElementSibling.textContent, pic = new Image(); Object.assign(pic, { sizes: '100vw', srcset: src(r.value).srcset, src: src(r.value).src });
+  all('.sea-rail input').forEach((r) => r.addEventListener('change', async () => {
+    const mine = ++turn, name = r.parentElement.textContent.trim(), pic = new Image(); Object.assign(pic, { sizes: '100vw', srcset: src(r.value).srcset, src: src(r.value).src }); $('sea-now').textContent = name;
     try { await pic.decode(); } catch (e) { return; }
     if (mine !== turn) return;
     if (b.classList.contains('on')) { settle(b.alt); b.classList.remove('on'); }
@@ -45,12 +67,6 @@
     day.classList.toggle('dusk', now === 2); day.classList.toggle('dark', now === 3);
   };
   hour.addEventListener('input', shine); shine();
-
-  // ---- 시계 넘기기
-  const rail = $('rail'), back = $('clock-back'), next = $('clock-next');
-  const step = (n) => rail.scrollBy({ left: n * (rail.children[1].offsetLeft - rail.children[0].offsetLeft), behavior: calm.matches ? 'auto' : 'smooth' });
-  const ends = () => { back.disabled = rail.scrollLeft < 4; next.disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 4; };
-  back.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1)); rail.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends();
 
   // ---- 내려받기: 최신 버전의 파일로 바로 이어 줌. 알아내지 못하면 최신 릴리스 쪽으로 감
   const link = (v) => {
@@ -111,7 +127,7 @@
   const face = () => { const d = new Date(); $('saver-time').textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
   const wait = () => { clearTimeout(idle); if (!store.get('rested') && !calm.matches) idle = setTimeout(() => { if (document.hidden || writing() || busy || !film.paused || !saver.hidden) wait(); else rest(); }, IDLE); };
   const rest = () => {
-    store.set('rested', '1'); from = document.activeElement; if (!sea.src) sea.src = MEDIA + 'hero.mp4';
+    store.set('rested', '1'); from = document.activeElement; const now = `${MEDIA}${front.dataset.name}.mp4`; if (sea.getAttribute('src') !== now) sea.src = now; // 첫 화면에서 고른 바다가 켜짐
     face(); tick = setInterval(face, 1000); born = performance.now(); spot = null; saver.hidden = false; behind = all('body > :not(.saver):not(script)'); behind.forEach((el) => { el.inert = true; });
     saver.tabIndex = -1; saver.focus({ preventScroll: true }); document.documentElement.style.overflow = 'hidden'; film.pause(); loops.forEach(run); sea.play().catch(() => {});
   };

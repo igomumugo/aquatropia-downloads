@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aquatropia, 컴퓨터가 쉬는 동안 켜지는 바다</title>
 <meta name="description" content="맥과 윈도우에서 쓰는 바닷속 화면 보호기입니다. 바다 42곳, 물고기 39종, 수정처럼 맑은 시계. 프로는 한 번 구매로 본인의 윈도우와 맥에서 기간 제한 없이 씁니다.">
-<meta name="theme-color" content="#0b6f96">
+<meta name="theme-color" content="#0a4a62">
 <link rel="canonical" href="https://igomumugo.github.io/aquatropia-downloads/">
 <link rel="alternate" hreflang="ko" href="https://igomumugo.github.io/aquatropia-downloads/">
 <link rel="alternate" hreflang="en" href="https://igomumugo.github.io/aquatropia-downloads/en/">
@@ -20,10 +20,10 @@
 <link rel="icon" href="media/icon.png" type="image/png">
 <link rel="preload" href="fonts/display-300.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="media/hero.jpg" as="image" fetchpriority="high">
-<link rel="stylesheet" href="page.css?4ddb08cf">
+<link rel="stylesheet" href="page.css?1525838d">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Aquatropia", "inLanguage": "ko", "applicationCategory": "DesktopEnhancementApplication", "operatingSystem": "macOS 11 이상, Windows 10 이상", "url": "https://igomumugo.github.io/aquatropia-downloads/", "image": "https://igomumugo.github.io/aquatropia-downloads/media/share.jpg", "offers": [{"@type": "Offer", "name": "일반용", "price": 0, "priceCurrency": "KRW"}, {"@type": "Offer", "name": "프로", "price": 19000, "priceCurrency": "KRW"}]}</script>
 </head>
-<body>
+<body class="deep">
 <a class="skip" href="#main">본문으로 가기</a>
 
 <header class="top" id="top">
@@ -41,13 +41,29 @@
 
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
-    <video class="fill" data-loop muted loop playsinline preload="auto" poster="media/hero.jpg" aria-hidden="true" tabindex="-1"><source src="media/hero.mp4" type="video/mp4"></video>
+    <video class="fill on" id="scene-a" data-loop data-name="hero" muted loop playsinline preload="auto" poster="media/hero.jpg" aria-hidden="true" tabindex="-1"><source src="media/hero.mp4" type="video/mp4"></video>
+    <video class="fill" id="scene-b" data-loop muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" hidden></video>
     <div class="hero-words">
       <h1 id="hero-title">컴퓨터가 쉬는 동안<br>바다가 켜집니다</h1>
       <p>물고기가 저마다의 습성대로 살아가는 바닷속 화면 보호기입니다. 맥과 윈도우에서 씁니다.</p>
       <div class="acts">
         <a class="buy" href="#order">프로 구매 신청</a>
         <a class="plain" href="#download">일반용 내려받기</a>
+        <button type="button" class="play" id="film-go">소개 영상 보기</button>
+      </div>
+    </div>
+    <div class="dock">
+      <div class="scenes" role="radiogroup" aria-label="첫 화면의 바다 고르기"><label><input type="radio" name="scene" value="hero" checked><img src="media/scene/hero.webp" alt="" width="480" height="270"><span>팔라우 푸른 동굴</span></label>
+        <label><input type="radio" name="scene" value="wreck"><img src="media/scene/wreck.webp" alt="" width="480" height="270"><span>홍해 난파선</span></label>
+        <label><input type="radio" name="scene" value="turtle"><img src="media/scene/turtle.webp" alt="" width="480" height="270"><span>배리어 리프 모랫길</span></label>
+        <label><input type="radio" name="scene" value="manta"><img src="media/scene/manta.webp" alt="" width="480" height="270"><span>홍해 산호 벽</span></label>
+        <label><input type="radio" name="scene" value="night"><img src="media/scene/night.webp" alt="" width="480" height="270"><span>달빛 밤바다</span></label></div>
+      <div class="scene-say" id="scene-say" aria-live="polite">
+        <p data-for="hero"><strong>고래상어</strong> 바다에서 가장 큰 물고기입니다. 천천히 지나가는 동안 작은 물고기들이 길을 비킵니다.</p>
+        <p data-for="wreck" hidden><strong>흑기흉상어</strong> 상어가 다가오면 작은 물고기들은 산호 틈으로 숨고, 지나가면 다시 나옵니다.</p>
+        <p data-for="turtle" hidden><strong>바다거북</strong> 앞발을 날개처럼 천천히 저으며 산호 사이를 지나갑니다.</p>
+        <p data-for="manta" hidden><strong>쥐가오리</strong> 몸 전체로 날갯짓하며 화면을 가로지릅니다. 높이 뜨면 흰 배가, 낮게 지나가면 검은 등이 보입니다.</p>
+        <p data-for="night" hidden><strong>밤에 빛나는 생물</strong> 발광눈금돔은 눈 밑의 빛을 깜박이고, 빗해파리는 무지갯빛이 몸을 타고 흐릅니다.</p>
       </div>
     </div>
     <div class="hero-foot">
@@ -57,7 +73,7 @@
   </section>
 
   <section class="film" aria-labelledby="film-title">
-    <div class="head">
+    <div class="head wide">
       <h2 id="film-title">켜 두면 이렇게 보입니다</h2>
       <p>이 페이지의 영상과 사진은 모두 Aquatropia가 그린 화면을 그대로 담은 것입니다. 프로에서는 아래 영상처럼 배경과 시계가 함께 바뀌게 할 수 있습니다. 바뀌는 때는 1분에서 1시간 사이에서 고르고, 영상에서는 그 사이를 줄였습니다.</p>
     </div>
@@ -68,53 +84,58 @@
   </section>
 
   <section class="seas" id="seas" aria-labelledby="seas-title">
-    <div class="head">
+    <div class="head wide">
       <h2 id="seas-title">바다 42곳 가운데 골라 켭니다</h2>
       <p>이름난 바다부터 산호 동굴과 달빛 밤바다까지 있습니다. 몇 분마다, 또는 켤 때마다 다른 바다로 바뀌게 할 수도 있습니다.</p>
     </div>
-    <div class="stage" id="stage"><img id="sea-a" alt="연산호 정원" src="media/sea/garden.webp" srcset="media/sea/garden-s.webp 900w, media/sea/garden.webp 1920w" sizes="100vw" width="1920" height="1080" loading="lazy"><img id="sea-b" alt="" aria-hidden="true" width="1920" height="1080" hidden></div>
-    <div class="names" role="radiogroup" aria-label="바다 고르기"><label><input type="radio" name="sea" value="garden" checked><span>연산호 정원</span></label>
-      <label><input type="radio" name="sea" value="polyp"><span>말미잘 정원</span></label>
-      <label><input type="radio" name="sea" value="lagoon"><span>산호 라군</span></label>
-      <label><input type="radio" name="sea" value="mix"><span>산호 마을</span></label>
-      <label><input type="radio" name="sea" value="tropic"><span>햇살 산호초</span></label>
-      <label><input type="radio" name="sea" value="hills"><span>해초 숲</span></label>
-      <label><input type="radio" name="sea" value="wreck"><span>산호 숲</span></label>
-      <label><input type="radio" name="sea" value="sand"><span>산호 모래밭</span></label>
-      <label><input type="radio" name="sea" value="grotto"><span>산호 동굴</span></label>
-      <label><input type="radio" name="sea" value="night"><span>달빛 밤바다</span></label>
-      <label><input type="radio" name="sea" value="gbr"><span>그레이트 배리어 리프</span></label>
-      <label><input type="radio" name="sea" value="palau"><span>팔라우</span></label>
-      <label><input type="radio" name="sea" value="bora"><span>보라보라</span></label>
-      <label><input type="radio" name="sea" value="redsea"><span>홍해</span></label>
-      <label><input type="radio" name="sea" value="maldives"><span>몰디브</span></label>
-      <label><input type="radio" name="sea" value="fiji"><span>피지</span></label>
-      <label><input type="radio" name="sea" value="similan"><span>시밀란 제도</span></label>
-      <label><input type="radio" name="sea" value="hawaii"><span>하와이</span></label>
-      <label><input type="radio" name="sea" value="raja"><span>라자암팟</span></label>
-      <label><input type="radio" name="sea" value="belize"><span>벨리즈 산호초</span></label>
-      <label><input type="radio" name="sea" value="summit"><span>바위 봉우리</span></label>
-      <label><input type="radio" name="sea" value="palauarch"><span>팔라우 산호 아치</span></label>
-      <label><input type="radio" name="sea" value="redwall"><span>홍해 산호 벽</span></label>
-      <label><input type="radio" name="sea" value="gbrbloom"><span>배리어 리프 꽃밭</span></label>
-      <label><input type="radio" name="sea" value="valley"><span>굽이진 골짜기</span></label>
-      <label><input type="radio" name="sea" value="borarose"><span>보라보라 장미 산호</span></label>
-      <label><input type="radio" name="sea" value="redship"><span>홍해 난파선</span></label>
-      <label><input type="radio" name="sea" value="malpier"><span>몰디브 잔교 아래</span></label>
-      <label><input type="radio" name="sea" value="fijiwall"><span>피지 산호 벽</span></label>
-      <label><input type="radio" name="sea" value="hawaiigold"><span>하와이 황금 언덕</span></label>
-      <label><input type="radio" name="sea" value="fan"><span>큰 부채산호</span></label>
-      <label><input type="radio" name="sea" value="belizegold"><span>벨리즈 황금 산호</span></label>
-      <label><input type="radio" name="sea" value="palaucave"><span>팔라우 푸른 동굴</span></label>
-      <label><input type="radio" name="sea" value="rajabloom"><span>라자암팟 꽃동산</span></label>
-      <label><input type="radio" name="sea" value="cliff"><span>산호 절벽</span></label>
-      <label><input type="radio" name="sea" value="gbrlane"><span>배리어 리프 모랫길</span></label>
-      <label><input type="radio" name="sea" value="redtower"><span>홍해 붉은 탑</span></label>
-      <label><input type="radio" name="sea" value="similanfan"><span>시밀란 부채산호</span></label>
-      <label><input type="radio" name="sea" value="fijisnow"><span>피지 하얀 언덕</span></label>
-      <label><input type="radio" name="sea" value="vault"><span>산호 아치 동굴</span></label>
-      <label><input type="radio" name="sea" value="belizesponge"><span>벨리즈 해면 정원</span></label>
-      <label><input type="radio" name="sea" value="rajawall"><span>라자암팟 산호 벽</span></label></div>
+    <div class="stage" id="stage"><img id="sea-a" alt="연산호 정원" src="media/sea/garden.webp" srcset="media/sea/garden-s.webp 900w, media/sea/garden.webp 1920w" sizes="100vw" width="1920" height="1080" loading="lazy"><img id="sea-b" alt="" aria-hidden="true" width="1920" height="1080" hidden>
+      <div class="sea-pick">
+        <div class="sea-now"><p id="sea-now">연산호 정원</p>
+          <div class="turn"><button type="button" id="sea-back" aria-label="앞의 바다들 보기">이전</button><button type="button" id="sea-next" aria-label="다음 바다들 보기">다음</button></div></div>
+        <div class="sea-rail" id="sea-rail" role="radiogroup" aria-label="바다 고르기"><label><input type="radio" name="sea" value="garden" checked><img src="media/sea/garden-t.webp" alt="" width="360" height="203" loading="lazy"><span>연산호 정원</span></label>
+          <label><input type="radio" name="sea" value="polyp"><img src="media/sea/polyp-t.webp" alt="" width="360" height="203" loading="lazy"><span>말미잘 정원</span></label>
+          <label><input type="radio" name="sea" value="lagoon"><img src="media/sea/lagoon-t.webp" alt="" width="360" height="203" loading="lazy"><span>산호 라군</span></label>
+          <label><input type="radio" name="sea" value="mix"><img src="media/sea/mix-t.webp" alt="" width="360" height="203" loading="lazy"><span>산호 마을</span></label>
+          <label><input type="radio" name="sea" value="tropic"><img src="media/sea/tropic-t.webp" alt="" width="360" height="203" loading="lazy"><span>햇살 산호초</span></label>
+          <label><input type="radio" name="sea" value="hills"><img src="media/sea/hills-t.webp" alt="" width="360" height="203" loading="lazy"><span>해초 숲</span></label>
+          <label><input type="radio" name="sea" value="wreck"><img src="media/sea/wreck-t.webp" alt="" width="360" height="203" loading="lazy"><span>산호 숲</span></label>
+          <label><input type="radio" name="sea" value="sand"><img src="media/sea/sand-t.webp" alt="" width="360" height="203" loading="lazy"><span>산호 모래밭</span></label>
+          <label><input type="radio" name="sea" value="grotto"><img src="media/sea/grotto-t.webp" alt="" width="360" height="203" loading="lazy"><span>산호 동굴</span></label>
+          <label><input type="radio" name="sea" value="night"><img src="media/sea/night-t.webp" alt="" width="360" height="203" loading="lazy"><span>달빛 밤바다</span></label>
+          <label><input type="radio" name="sea" value="gbr"><img src="media/sea/gbr-t.webp" alt="" width="360" height="203" loading="lazy"><span>그레이트 배리어 리프</span></label>
+          <label><input type="radio" name="sea" value="palau"><img src="media/sea/palau-t.webp" alt="" width="360" height="203" loading="lazy"><span>팔라우</span></label>
+          <label><input type="radio" name="sea" value="bora"><img src="media/sea/bora-t.webp" alt="" width="360" height="203" loading="lazy"><span>보라보라</span></label>
+          <label><input type="radio" name="sea" value="redsea"><img src="media/sea/redsea-t.webp" alt="" width="360" height="203" loading="lazy"><span>홍해</span></label>
+          <label><input type="radio" name="sea" value="maldives"><img src="media/sea/maldives-t.webp" alt="" width="360" height="203" loading="lazy"><span>몰디브</span></label>
+          <label><input type="radio" name="sea" value="fiji"><img src="media/sea/fiji-t.webp" alt="" width="360" height="203" loading="lazy"><span>피지</span></label>
+          <label><input type="radio" name="sea" value="similan"><img src="media/sea/similan-t.webp" alt="" width="360" height="203" loading="lazy"><span>시밀란 제도</span></label>
+          <label><input type="radio" name="sea" value="hawaii"><img src="media/sea/hawaii-t.webp" alt="" width="360" height="203" loading="lazy"><span>하와이</span></label>
+          <label><input type="radio" name="sea" value="raja"><img src="media/sea/raja-t.webp" alt="" width="360" height="203" loading="lazy"><span>라자암팟</span></label>
+          <label><input type="radio" name="sea" value="belize"><img src="media/sea/belize-t.webp" alt="" width="360" height="203" loading="lazy"><span>벨리즈 산호초</span></label>
+          <label><input type="radio" name="sea" value="summit"><img src="media/sea/summit-t.webp" alt="" width="360" height="203" loading="lazy"><span>바위 봉우리</span></label>
+          <label><input type="radio" name="sea" value="palauarch"><img src="media/sea/palauarch-t.webp" alt="" width="360" height="203" loading="lazy"><span>팔라우 산호 아치</span></label>
+          <label><input type="radio" name="sea" value="redwall"><img src="media/sea/redwall-t.webp" alt="" width="360" height="203" loading="lazy"><span>홍해 산호 벽</span></label>
+          <label><input type="radio" name="sea" value="gbrbloom"><img src="media/sea/gbrbloom-t.webp" alt="" width="360" height="203" loading="lazy"><span>배리어 리프 꽃밭</span></label>
+          <label><input type="radio" name="sea" value="valley"><img src="media/sea/valley-t.webp" alt="" width="360" height="203" loading="lazy"><span>굽이진 골짜기</span></label>
+          <label><input type="radio" name="sea" value="borarose"><img src="media/sea/borarose-t.webp" alt="" width="360" height="203" loading="lazy"><span>보라보라 장미 산호</span></label>
+          <label><input type="radio" name="sea" value="redship"><img src="media/sea/redship-t.webp" alt="" width="360" height="203" loading="lazy"><span>홍해 난파선</span></label>
+          <label><input type="radio" name="sea" value="malpier"><img src="media/sea/malpier-t.webp" alt="" width="360" height="203" loading="lazy"><span>몰디브 잔교 아래</span></label>
+          <label><input type="radio" name="sea" value="fijiwall"><img src="media/sea/fijiwall-t.webp" alt="" width="360" height="203" loading="lazy"><span>피지 산호 벽</span></label>
+          <label><input type="radio" name="sea" value="hawaiigold"><img src="media/sea/hawaiigold-t.webp" alt="" width="360" height="203" loading="lazy"><span>하와이 황금 언덕</span></label>
+          <label><input type="radio" name="sea" value="fan"><img src="media/sea/fan-t.webp" alt="" width="360" height="203" loading="lazy"><span>큰 부채산호</span></label>
+          <label><input type="radio" name="sea" value="belizegold"><img src="media/sea/belizegold-t.webp" alt="" width="360" height="203" loading="lazy"><span>벨리즈 황금 산호</span></label>
+          <label><input type="radio" name="sea" value="palaucave"><img src="media/sea/palaucave-t.webp" alt="" width="360" height="203" loading="lazy"><span>팔라우 푸른 동굴</span></label>
+          <label><input type="radio" name="sea" value="rajabloom"><img src="media/sea/rajabloom-t.webp" alt="" width="360" height="203" loading="lazy"><span>라자암팟 꽃동산</span></label>
+          <label><input type="radio" name="sea" value="cliff"><img src="media/sea/cliff-t.webp" alt="" width="360" height="203" loading="lazy"><span>산호 절벽</span></label>
+          <label><input type="radio" name="sea" value="gbrlane"><img src="media/sea/gbrlane-t.webp" alt="" width="360" height="203" loading="lazy"><span>배리어 리프 모랫길</span></label>
+          <label><input type="radio" name="sea" value="redtower"><img src="media/sea/redtower-t.webp" alt="" width="360" height="203" loading="lazy"><span>홍해 붉은 탑</span></label>
+          <label><input type="radio" name="sea" value="similanfan"><img src="media/sea/similanfan-t.webp" alt="" width="360" height="203" loading="lazy"><span>시밀란 부채산호</span></label>
+          <label><input type="radio" name="sea" value="fijisnow"><img src="media/sea/fijisnow-t.webp" alt="" width="360" height="203" loading="lazy"><span>피지 하얀 언덕</span></label>
+          <label><input type="radio" name="sea" value="vault"><img src="media/sea/vault-t.webp" alt="" width="360" height="203" loading="lazy"><span>산호 아치 동굴</span></label>
+          <label><input type="radio" name="sea" value="belizesponge"><img src="media/sea/belizesponge-t.webp" alt="" width="360" height="203" loading="lazy"><span>벨리즈 해면 정원</span></label>
+          <label><input type="radio" name="sea" value="rajawall"><img src="media/sea/rajawall-t.webp" alt="" width="360" height="203" loading="lazy"><span>라자암팟 산호 벽</span></label></div>
+      </div>
+    </div>
   </section>
 
   <section class="day" aria-labelledby="day-title">
@@ -128,21 +149,17 @@
   </section>
 
   <section class="life" id="life" aria-labelledby="life-title">
-    <div class="head">
+    <div class="head wide">
       <h2 id="life-title">물고기마다 사는 방식이 다릅니다</h2>
       <p>물고기와 큰 바다 생물 39종, 해파리 6종, 바닥 생물 11종이 있습니다. 논문과 도감에서 찾은 습성대로 먹고, 쉬고, 숨고, 자리를 지킵니다.</p>
     </div>
-    <figure class="clip big"><video data-loop muted loop playsinline preload="none" poster="media/manta.jpg" aria-hidden="true" tabindex="-1"><source src="media/manta.mp4" type="video/mp4"></video>
-      <figcaption><strong>쥐가오리</strong> 몸 전체로 날갯짓하며 화면을 가로지릅니다. 높이 뜨면 흰 배가, 낮게 지나가면 검은 등이 보입니다.</figcaption></figure>
+    <figure class="clip big"><video data-loop muted loop playsinline preload="none" poster="media/ink.jpg" aria-hidden="true" tabindex="-1"><source src="media/ink.mp4" type="video/mp4"></video>
+      <figcaption><strong>문어</strong> 상어가 다가오면 먹물을 뿜고 달아납니다. 쉴 때는 앉은 자리의 빛깔을 닮아 갑니다.</figcaption></figure>
     <div class="pair">
-      <figure class="clip"><video data-loop muted loop playsinline preload="none" poster="media/ink.jpg" aria-hidden="true" tabindex="-1"><source src="media/ink.mp4" type="video/mp4"></video>
-        <figcaption><strong>문어</strong> 상어가 다가오면 먹물을 뿜고 달아납니다. 쉴 때는 앉은 자리의 빛깔을 닮아 갑니다.</figcaption></figure>
-      <figure class="clip low"><video data-loop muted loop playsinline preload="none" poster="media/nest.jpg" aria-hidden="true" tabindex="-1"><source src="media/nest.mp4" type="video/mp4"></video>
+      <figure class="clip"><video data-loop muted loop playsinline preload="none" poster="media/nest.jpg" aria-hidden="true" tabindex="-1"><source src="media/nest.mp4" type="video/mp4"></video>
         <figcaption><strong>흰동가리</strong> 말미잘 둘레에 저마다 제자리를 정하고, 들어온 물고기를 쫓아냅니다.</figcaption></figure>
       <figure class="clip"><video data-loop muted loop playsinline preload="none" poster="media/feed.jpg" aria-hidden="true" tabindex="-1"><source src="media/feed.mp4" type="video/mp4"></video>
         <figcaption><strong>먹이 주기</strong> 정해 둔 시간마다 먹이가 내려옵니다. 윈도우에서는 스페이스바를 눌러 바로 줄 수도 있습니다.</figcaption></figure>
-      <figure class="clip low"><video data-loop muted loop playsinline preload="none" poster="media/night.jpg" aria-hidden="true" tabindex="-1"><source src="media/night.mp4" type="video/mp4"></video>
-        <figcaption><strong>밤에 빛나는 생물</strong> 발광눈금돔은 눈 밑의 빛을 깜박이고, 빗해파리는 무지갯빛이 몸을 타고 흐릅니다.</figcaption></figure>
     </div>
   </section>
 
@@ -156,7 +173,7 @@
   </section>
 
   <section class="desk" aria-labelledby="desk-title">
-    <div class="pairview"><img class="span" src="media/two.webp" alt="모니터 두 대로 이어진 바다. 물고기가 두 화면 사이를 오갑니다." width="2400" height="675" loading="lazy"></div>
+    <div class="pairview"><img src="media/two.webp" alt="모니터 두 대로 이어진 바다. 물고기가 두 화면 사이를 오갑니다." width="2400" height="675" loading="lazy"><img src="media/two.webp" alt="" width="2400" height="675" loading="lazy"></div>
     <div class="desk-words">
       <h2 id="desk-title">모니터가 여러 대면<br>바다도 넓어집니다</h2>
       <dl>
@@ -305,6 +322,6 @@
 </div>
 
 <script>window.SITE = {"endpoint": "https://script.google.com/macros/s/AKfycbzqaxIV0g6j98hgAhCgtY6xKVXKypvOsSZqlq_EcSXQC0Nh3cDfF72-eYJXHPVMbl8VsA/exec", "repo": "igomumugo/aquatropia-downloads", "up": ""};</script>
-<script src="page.js?4ddb08cf"></script>
+<script src="page.js?1525838d"></script>
 </body>
 </html>
