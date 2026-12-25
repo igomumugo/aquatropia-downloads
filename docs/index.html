@@ -20,7 +20,7 @@
 <link rel="icon" href="media/icon.png" type="image/png">
 <link rel="preload" href="fonts/display-300.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="media/hero.jpg" as="image" fetchpriority="high">
-<link rel="stylesheet" href="page.css?e64e8b22">
+<link rel="stylesheet" href="page.css?7b371f87">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Aquatropia", "inLanguage": "ko", "applicationCategory": "DesktopEnhancementApplication", "operatingSystem": "macOS 11 이상, Windows 10 이상", "url": "https://igomumugo.github.io/aquatropia-downloads/", "image": "https://igomumugo.github.io/aquatropia-downloads/media/share.jpg", "offers": [{"@type": "Offer", "name": "일반용", "price": 0, "priceCurrency": "KRW"}, {"@type": "Offer", "name": "프로", "price": 19000, "priceCurrency": "KRW"}]}</script>
 </head>
 <body>
@@ -59,9 +59,12 @@
   <section class="film" aria-labelledby="film-title">
     <div class="head">
       <h2 id="film-title">켜 두면 이렇게 보입니다</h2>
-      <p>이 페이지의 영상과 사진은 모두 Aquatropia가 그린 화면을 그대로 담은 것입니다. 소리를 켜면 파도와 물방울 소리도 들립니다.</p>
+      <p>이 페이지의 영상과 사진은 모두 Aquatropia가 그린 화면을 그대로 담은 것입니다. 아래 영상은 여러 모습을 보여 드리려고 배경과 시계를 함께 바꿔 가며 찍었습니다. 실제로는 배경만 저절로 바뀌고, 시계는 설정에서 고릅니다.</p>
     </div>
-    <video class="wide" id="film" controls playsinline preload="none" poster="media/film.jpg" aria-label="Aquatropia 소개 영상"><source src="media/film.mp4" type="video/mp4"></video>
+    <div class="player">
+      <video id="film" controls playsinline preload="none" poster="media/film.jpg" aria-label="Aquatropia 소개 영상"><source src="media/film.mp4" type="video/mp4"></video>
+      <button type="button" class="start" id="film-start" aria-label="소개 영상 재생" hidden></button>
+    </div>
   </section>
 
   <section class="seas" id="seas" aria-labelledby="seas-title">
@@ -302,6 +305,6 @@
 </div>
 
 <script>window.SITE = {"endpoint": "https://script.google.com/macros/s/AKfycbzqaxIV0g6j98hgAhCgtY6xKVXKypvOsSZqlq_EcSXQC0Nh3cDfF72-eYJXHPVMbl8VsA/exec", "repo": "igomumugo/aquatropia-downloads", "up": ""};</script>
-<script src="page.js?e64e8b22"></script>
+<script src="page.js?7b371f87"></script>
 </body>
 </html>

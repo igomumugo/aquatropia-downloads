@@ -16,6 +16,11 @@
   calm.addEventListener('change', () => { paused = calm.matches; label(); loops.forEach(run); });
   label();
 
+  // ---- 소개 영상: 크롬은 아직 받지 않은 영상의 한가운데를 눌러도 재생하지 않으므로, 처음에는 영상 전체를 덮는 단추로 시작함
+  const film = $('film'), start = $('film-start'), cover = (on) => { start.hidden = !on; film.controls = !on; };
+  cover(true); film.addEventListener('play', () => cover(false));
+  start.addEventListener('click', () => { if (film.networkState === 3) film.load(); film.focus({ preventScroll: true }); film.play().catch(() => { if (film.paused) cover(true); }); }); // 받지 못했으면 다시 누를 수 있게 함
+
   // ---- 바다 고르기: 고른 그림을 다 받은 뒤에 겹쳐 바꿈
   const a = $('sea-a'), b = $('sea-b'); let turn = 0;
   const src = (id) => ({ src: `${MEDIA}sea/${id}.webp`, srcset: `${MEDIA}sea/${id}-s.webp 900w, ${MEDIA}sea/${id}.webp 1920w`, sizes: '100vw' });
@@ -101,7 +106,7 @@
   if (!SITE.endpoint) { send.disabled = true; status.textContent = by('구매 신청은 곧 열립니다.', 'Orders open soon.'); }
 
   // ---- 가만히 두면 이 페이지에도 바다가 켜짐. 방문마다 한 번만 저절로 켜지고, 쓰는 중이거나 영상을 보는 중에는 켜지 않음
-  const saver = $('saver'), sea = saver.querySelector('video'), film = $('film'), IDLE = 30000; let idle = 0, from = null, tick = 0, born = 0, spot = null, behind = [];
+  const saver = $('saver'), sea = saver.querySelector('video'), IDLE = 30000; let idle = 0, from = null, tick = 0, born = 0, spot = null, behind = [];
   const writing = () => { const el = document.activeElement; return !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && form.contains(el); };
   const face = () => { const d = new Date(); $('saver-time').textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
   const wait = () => { clearTimeout(idle); if (!store.get('rested') && !calm.matches) idle = setTimeout(() => { if (document.hidden || writing() || busy || !film.paused || !saver.hidden) wait(); else rest(); }, IDLE); };

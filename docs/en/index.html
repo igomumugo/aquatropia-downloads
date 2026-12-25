@@ -20,7 +20,7 @@
 <link rel="icon" href="../media/icon.png" type="image/png">
 <link rel="preload" href="../fonts/display-300.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../media/hero.jpg" as="image" fetchpriority="high">
-<link rel="stylesheet" href="../page.css?e64e8b22">
+<link rel="stylesheet" href="../page.css?7b371f87">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Aquatropia", "inLanguage": "en", "applicationCategory": "DesktopEnhancementApplication", "operatingSystem": "macOS 11 or later, Windows 10 or later", "url": "https://igomumugo.github.io/aquatropia-downloads/en/", "image": "https://igomumugo.github.io/aquatropia-downloads/media/share-en.jpg", "offers": [{"@type": "Offer", "name": "Basic", "price": 0, "priceCurrency": "KRW"}, {"@type": "Offer", "name": "Pro", "price": 19000, "priceCurrency": "KRW"}]}</script>
 </head>
 <body>
@@ -59,9 +59,12 @@
   <section class="film" aria-labelledby="film-title">
     <div class="head">
       <h2 id="film-title">This is what you will see</h2>
-      <p>Every video and picture on this page was drawn by Aquatropia itself. Turn the sound on to hear the water and the bubbles.</p>
+      <p>Every video and picture on this page was drawn by Aquatropia itself. For this video we changed the scene and the clock together to show you more of them. In the app, only the scene changes by itself. You choose the clock in the settings.</p>
     </div>
-    <video class="wide" id="film" controls playsinline preload="none" poster="../media/film-en.jpg" aria-label="Aquatropia introduction video"><source src="../media/film-en.mp4" type="video/mp4"></video>
+    <div class="player">
+      <video id="film" controls playsinline preload="none" poster="../media/film-en.jpg" aria-label="Aquatropia introduction video"><source src="../media/film-en.mp4" type="video/mp4"></video>
+      <button type="button" class="start" id="film-start" aria-label="Play the introduction video" hidden></button>
+    </div>
   </section>
 
   <section class="seas" id="seas" aria-labelledby="seas-title">
@@ -303,6 +306,6 @@
 </div>
 
 <script>window.SITE = {"endpoint": "https://script.google.com/macros/s/AKfycbzqaxIV0g6j98hgAhCgtY6xKVXKypvOsSZqlq_EcSXQC0Nh3cDfF72-eYJXHPVMbl8VsA/exec", "repo": "igomumugo/aquatropia-downloads", "up": "../"};</script>
-<script src="../page.js?e64e8b22"></script>
+<script src="../page.js?7b371f87"></script>
 </body>
 </html>
