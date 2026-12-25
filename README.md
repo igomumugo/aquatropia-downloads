@@ -1,6 +1,8 @@
 # Aquatropia
 
-햇빛이 비친 바다를 담은 맥·윈도우용 화면 보호기입니다. 이 저장소에서는 설치 파일만 공개하고, 소스 코드는 공개하지 않습니다. 늘 최신 버전을 써 주세요.
+햇빛이 비친 바다를 담은 맥·윈도우용 화면 보호기입니다. 이 저장소에서는 설치 파일과 소개 페이지만 공개하고, 소스 코드는 공개하지 않습니다. 늘 최신 버전을 써 주세요.
+
+움직이는 바다를 영상으로 보고 프로를 구매하려면 [소개와 구매 신청 페이지](https://igomumugo.github.io/aquatropia-downloads/)를 열어 주세요.
 
 ## 내려받기
 
@@ -33,11 +35,11 @@
 일반용과 프로는 같은 설치 파일을 쓰고, 처음에는 일반용으로 켜집니다.
 
 - **일반용**: 인증키 없이 바로 씁니다. 배경 하나와 물고기 열 마리가 나옵니다.
-- **프로**: **인증키를 발급받아야 쓸 수 있습니다.** 인증키는 구매한 이메일에 맞춰 발급합니다. 설정 창에 그 이메일과 인증키를 함께 넣고 **등록**을 누르면 나머지 배경과 생물, 시계, 달력, 내 음악 넣기가 열립니다. 맥과 윈도우에서 같은 키를 씁니다.
+- **프로**: **인증키를 발급받아야 쓸 수 있습니다.** 인증키는 구매한 이메일에 맞춰 발급합니다. 설정 창에 그 이메일과 인증키를 함께 넣고 **등록**을 누르면 나머지 배경과 생물, 시계, 달력, 내 음악 넣기가 열립니다. 맥과 윈도우에서 같은 키를 씁니다. 구매는 [구매신청서](https://igomumugo.github.io/aquatropia-downloads/#order)로 신청합니다.
 
 ## English
 
-Aquatropia is an ocean screen saver for macOS 11 or later and Windows 10 or later (64-bit). Only the installers are published here; the source code is not public. Please use the latest version. Get them from the [latest release](../../releases/latest).
+Aquatropia is an ocean screen saver for macOS 11 or later and Windows 10 or later (64-bit). Only the installers and the [introduction page](https://igomumugo.github.io/aquatropia-downloads/) (in Korean) are published here; the source code is not public. Please use the latest version. Get them from the [latest release](../../releases/latest).
 
 - **Mac**: unzip, double-click `Aquatropia.saver`, then choose Aquatropia in System Settings. Notarized by Apple.
 - **Windows**: run the setup file. If a warning appears, see below.
