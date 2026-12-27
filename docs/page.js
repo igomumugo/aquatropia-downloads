@@ -103,15 +103,16 @@
       el.addEventListener('blur', () => { if (el.type !== 'checkbox' && el.value.trim()) test(k); });
       el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => { if (at(k + '-error').textContent) test(k); });
     }); });
-    const WHY = { over: by('이벤트가 끝나서 신청을 받지 않습니다.', 'This event has ended, so we no longer take requests.'), full: by('정한 인원이 모두 차서 신청을 더 받지 않습니다.', 'All places are taken, so we no longer take requests.'), changed: by('이벤트 내용이 바뀌었습니다. 이 페이지를 새로 열어 다시 확인해 주세요.', 'The event details have changed. Please reload this page and check them again.'), busy: by('지금 신청이 몰려 있습니다. 10분쯤 뒤에 다시 눌러 주세요.', 'Many orders are coming in right now. Please try again in about ten minutes.'), server: by('신청을 저장하지 못했습니다. 잠시 뒤에 다시 눌러 주세요.', 'We could not save your order. Please try again in a moment.') };
+    const WHY = { proof: by('홍보 게시물 주소를 확인해 주세요.', 'Please check the link to your post.'), over: by('이벤트가 끝나서 신청을 받지 않습니다.', 'This event has ended, so we no longer take requests.'), full: by('정한 인원이 모두 차서 신청을 더 받지 않습니다.', 'All places are taken, so we no longer take requests.'), changed: by('이벤트 내용이 바뀌었습니다. 이 페이지를 새로 열어 다시 확인해 주세요.', 'The event details have changed. Please reload this page and check them again.'), busy: by('지금 신청이 몰려 있습니다. 10분쯤 뒤에 다시 눌러 주세요.', 'Many orders are coming in right now. Please try again in about ten minutes.'), server: by('신청을 저장하지 못했습니다. 잠시 뒤에 다시 눌러 주세요.', 'We could not save your order. Please try again in a moment.') };
     let shut = false; // 이벤트가 끝나면 단추를 잠금
     form.addEventListener('submit', async (e) => {
       e.preventDefault(); if (busy || shut || !regular || send.disabled) return;
       const bad = Object.keys(RULES).filter((k) => test(k)); status.textContent = '';
       if (bad.length) { (bad[0] === 'device' ? form.querySelector('[name=device]') : at(bad[0])).focus(); return; }
       const body = { email: form.email.value.trim(), name: form.elements.name.value.trim(), device: all('[name=device]:checked', form).map((d) => d.value), memo: form.memo.value.trim(), agree: true, website: form.website.value, lang: by('ko', 'en'), ...(party ? { event: true, price: party.price } : { price: regular }) };
+      if (party && !choices.attach(body, party)) return;
       const press = send.textContent;
-      busy = true; send.disabled = true; send.textContent = by('보내는 중', 'Sending'); const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 30000);
+      choices.lock(true); busy = true; send.disabled = true; send.textContent = by('보내는 중', 'Sending'); const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 30000);
       try {
         // 구글 앱스 스크립트는 사전 확인 요청(OPTIONS)에 답하지 않으므로 글자로 보냄
         const r = await fetch(SITE.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: stop.signal }), j = await r.json();
@@ -121,14 +122,14 @@
           if (regular) status.textContent = by('판매 가격이 변경되었습니다. 새 금액을 확인한 뒤 다시 신청해 주세요.', 'The price changed. Check the new amount and submit again.');
           return;
         }
-        if (!j.ok) { if (RULES[j.error]) { tell(j.error, RULES[j.error]() || by('이 칸을 다시 확인해 주세요.', 'Please check this field again.')); (j.error === 'device' ? form.querySelector('[name=device]') : at(j.error)).focus(); } else { status.textContent = WHY[j.error] || WHY.server; if (/^(over|full|changed)$/.test(j.error)) { shut = true; if (party) party.stop(); } } return; }
+        if (!j.ok) { if (RULES[j.error]) { tell(j.error, RULES[j.error]() || by('이 칸을 다시 확인해 주세요.', 'Please check this field again.')); (j.error === 'device' ? form.querySelector('[name=device]') : at(j.error)).focus(); } else { status.textContent = WHY[j.error] || WHY.server; if (/^(over|full|changed)$/.test(j.error)) { shut = true; if (party) { party.stop(); setTimeout(refreshPrice, 0); } } } return; }
         form.hidden = true; at('done').hidden = false; at('done-no').textContent = j.no ? by(`접수 번호 ${j.no}`, `Order ${j.no}`) : ''; at('done-text').textContent = j.again ? by('이 이메일로 이미 신청하셨습니다. 먼저 받은 신청으로 처리해 드립니다.', 'You have already applied with this email. We will handle your first request.') : party && !party.price
           ? by(`신청을 확인한 뒤 ${body.email} 주소로 인증키를 보내 드립니다. 직접 확인하고 있어서 시간이 조금 걸릴 수 있습니다.`, `We will check your request and send the key to ${body.email}. We do this by hand, so it may take a little while.`) : j.sent
           ? by(`계좌번호와 예금주 이름을 ${body.email} 주소로 보냈습니다.`, `We sent the account number and account holder to ${body.email}. Once we confirm your payment, your key comes to the same address.`)
           : by(`입금 안내를 ${body.email} 주소로 보내 드리겠습니다.`, `We will send the payment details to ${body.email}.`); at('done').focus();
       } catch (err) {
         status.textContent = by('신청이 갔는지 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요. 적은 내용은 그대로 있고, 두 번 눌러도 한 번만 접수됩니다.', 'We could not confirm that your order arrived. Please check your connection and try again. Your answers are still here, and pressing twice places only one order.');
-      } finally { clearTimeout(timer); busy = false; send.disabled = shut || !regular; send.textContent = press; }
+      } finally { clearTimeout(timer); busy = false; choices.lock(spare[0].hidden); send.disabled = shut || !regular; send.textContent = press; }
     });
     return { form, resume: () => { shut = false; send.disabled = false; }, shut: (why) => { shut = true; send.disabled = true; status.textContent = WHY[why]; } };
   };
@@ -146,11 +147,11 @@
   const hold = (next, now) => {
     if (open && open.form.hidden) return; // 신청 완료 안내는 그대로 둔다
     if (!next) { if (active) party.expire(); return; }
-    if (active && next.name === party.name && next.en === party.en && next.price === party.price &&
+    if (active && next.id === party.id && next.name === party.name && next.en === party.en && next.price === party.price &&
         next.end === party.end && next.left === party.left) return;
     const changed = open && (!active || next.price !== party.price || next.name !== party.name);
     if (active) party.stop();
-    Object.assign(party, next);
+    Object.assign(party, { proof: false }, next);
     active = true;
     const box = $('event'), note = $('event-note'), kind = party.price ? 'sale' : 'free', name = by(party.name, party.en), money = (v) => v.toLocaleString('ko-KR'), usual = by(`${money(regular)}원`, `₩${money(regular)}`), cost = party.price ? by(`${money(party.price)}원`, `₩${money(party.price)}`) : by('무료', 'Free'), when = until(party.end);
     const put = (tag, text, up) => { const el = document.createElement(tag); el.textContent = text; up.append(el); };
@@ -222,7 +223,7 @@
       }
       if ($('status').textContent === priceError) $('status').textContent = '';
       if (was && was !== regular) $('status').textContent = by('판매 가격이 변경되었습니다. 새 금액을 확인한 뒤 다시 신청해 주세요.', 'The price changed. Check the new amount and submit again.');
-      hold(j.event, j.now);
+      choices.load(j);
     } catch (_) {
       if (!regular) {
         $('status').textContent = priceError;
@@ -232,6 +233,103 @@
       clearTimeout(timeout); loadingPrice = false; $('send').disabled = busy || !regular;
     }
   };
+  // 고객이 선택한 행사만 접수한다. 행사가 바뀌면 동의를 다시 받고 게시물 주소는 홍보 신청에만 첨부한다.
+  const offerPicker = (heading, closing, form, status, apply, refresh) => {
+    const make = (tag, text = '') => { const el = document.createElement(tag); el.textContent = text; return el; };
+    const box = make('div'), guide = make('div'), proof = make('div'), input = make('input'), error = make('p');
+    const prompt = by('참여할 이벤트를 선택하세요', 'Choose an event');
+    box.id = 'event-choices'; box.hidden = true; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', prompt);
+    heading.before(box);
+    guide.id = 'event-description'; guide.hidden = true; guide.setAttribute('aria-live','polite');
+    guide.style.cssText = 'margin:1rem 0 1.4rem;padding: .3rem 0 .3rem 1rem;border-left:3px solid currentColor;white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem;line-height:1.7;text-align:left';
+    closing.after(guide);
+    const label = make('label', by('홍보 게시물 링크 (필수)', 'Link to your public post (required)'));
+    input.type = 'url'; input.id = 'proof-url'; input.name = 'proofUrl'; input.maxLength = 2048; input.placeholder = 'https://…';
+    input.autocomplete = 'off'; label.htmlFor = input.id;
+    const hint = make('p', by('앱을 소개한 공개 게시물 주소를 입력해 주세요. 내용을 확인한 뒤 무료 인증키를 보내 드립니다.', 'Paste the public URL of your post about the app. We’ll email your free key after reviewing it.'));
+    hint.className = 'hint'; hint.id = 'proof-hint'; error.className = 'error'; error.id = 'proof-error'; error.setAttribute('role','alert');
+    input.setAttribute('aria-describedby','proof-hint proof-error');
+    proof.className = 'field wide'; proof.hidden = input.disabled = true;
+    proof.append(label, input, hint, error); form.memo.closest('.field').before(proof);
+    const clear = () => { error.textContent = ''; input.removeAttribute('aria-invalid'); };
+    input.addEventListener('input', clear);
+    const privacy = form.querySelector('dd[data-free]'), original = privacy?.dataset.free;
+    let selected, alarm;
+    const load = (j) => {
+      if (form.hidden && j.ready) return;
+      clearTimeout(alarm);
+      const choices = j.ready ? (j.events || (j.event ? [j.event] : [])) : [];
+      const wall = Date.now(), now = () => j.now + Math.max(0, Date.now() - wall);
+      const pick = (next, manual) => {
+        if (busy && regular) return;
+        const changed = selected !== undefined && selected !== (next?.id ?? null);
+        selected = next?.id ?? null;
+        if (changed) { form.agree.checked = false; clear(); input.value = ''; }
+        apply(next, now());
+        guide.textContent = next ? by(next.detail, next.detailEn || next.detail) || '' : '';
+        guide.hidden = !guide.textContent;
+        const needed = !!next?.proof;
+        proof.hidden = input.disabled = !needed; input.required = needed;
+        if (privacy && next && !next.price) privacy.textContent = original + (needed ? by(', 홍보 게시물 링크', ', link to your public post') : '');
+        if (manual) status.textContent = '';
+        else if (changed) status.textContent = by('신청 조건이 바뀌었습니다. 행사와 금액을 확인하고 다시 동의해 주세요.', 'The offer changed. Check the event and price and confirm your consent again.');
+        for (const radio of box.querySelectorAll('input')) {
+          const chosen = choices[Number(radio.value)] === next;
+          radio.checked = chosen;
+          radio.parentElement.style.background = chosen ? 'color-mix(in srgb, currentColor 8%, transparent)' : 'transparent';
+          radio.parentElement.style.borderColor = chosen ? 'currentColor' : 'color-mix(in srgb, currentColor 28%, transparent)';
+        }
+      };
+      box.hidden = choices.length < 2;
+      box.replaceChildren();
+      if (!box.hidden) {
+        box.style.marginBottom = '1.5rem';
+        box.append(make('strong', prompt));
+        choices.forEach((offer, i) => {
+          const card = make('label'), radio = make('input'), lines = make('span');
+          radio.type = 'radio'; radio.name = 'chosen-event'; radio.value = String(i);
+          radio.style.cssText = 'width:1.1rem;height:1.1rem;flex:none;margin:0;accent-color:var(--ink)';
+          card.style.cssText = 'display:flex;cursor:pointer;align-items:center;gap:.8rem;border:1px solid;border-radius:12px;margin-top:.55rem;padding:.85rem;text-align:left;line-height:1.5;overflow-wrap:anywhere';
+          const cost = offer.proof ? by('무료 · 홍보 인증','Free · post required') : !offer.price ? by('무료','Free') : by(offer.price.toLocaleString('ko-KR') + '원','KRW ' + offer.price.toLocaleString('en-US'));
+          const places = offer.left == null ? by('인원 무제한','No participant limit') : by(offer.left + '명 남음',offer.left + ' left');
+          const info = make('small', until(offer.end) + ' · ' + places);
+          info.style.cssText = 'display:block;font-size:.88rem;line-height:1.5;margin-top:.25rem';
+          lines.append(make('strong', by(offer.name,offer.en) + ' · ' + cost), info);
+          card.append(radio, lines); box.append(card);
+          radio.addEventListener('change', () => { if (!busy && radio.checked) pick(offer, true); });
+        });
+      }
+      pick(choices.find(o => o.id === selected) || choices[0] || null, false);
+      if (choices.length) {
+        const expire = () => {
+          if (form.hidden) return;
+          if (busy) { alarm = setTimeout(expire, 1000); return; }
+          const remaining = choices.filter(o => o.end > now());
+          if (remaining.length < choices.length) {
+            load({ ...j, now: now(), events: remaining });
+            refresh();
+          }
+        };
+        const delay = Math.min(...choices.map(o => o.end)) - now();
+        if (delay < 2147483000) alarm = setTimeout(expire, Math.max(50, delay + 20));
+      }
+    };
+    const attach = (body, event) => {
+      body.eventId = event.id;
+      if (!event.proof) return true;
+      const url = input.value.trim();
+      if (!/^https?:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}(?:[/?#].*)?$/i.test(url) ||
+          /[\s\\<>"\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/.test(url) || url.length > 2048) {
+        error.textContent = by('http:// 또는 https://로 시작하는 공개 게시물 주소를 확인해 주세요.', 'Please enter a public post URL starting with http:// or https://.');
+        input.setAttribute('aria-invalid','true'); input.focus(); return false;
+      }
+      body.proofUrl = url; return true;
+    };
+    return { load, attach, lock: on => box.querySelectorAll('input').forEach(el => { el.disabled = on; }) };
+  };
+
+
+  const choices = offerPicker($('event-title'), $('event-until'), spare[0], spare[0].querySelector('#ev-status'), hold, refreshPrice);
   $('send').disabled = true;
   refreshPrice();
   // 탭에 돌아오거나 페이지를 띄워 둔 동안 정가와 이벤트를 갱신한다. 전송 중에는 금액을 바꾸지 않는다.
