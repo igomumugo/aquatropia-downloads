@@ -86,7 +86,7 @@
   }, { rootMargin: '400px' }).observe($('download'));
 
   // ---- 신청서: 구매신청서와 이벤트 신청서가 함께 씀. 이벤트 신청서의 칸은 이름표(id) 앞에 pre가 붙고, party는 그 이벤트
-  let busy = false;
+  let busy = false, loadingPrice = false, regular = null;
   const take = (form, pre, party) => {
     const at = (id) => $(pre + id), send = at('send'), status = at('status'), press = send.textContent;
     const RULES = {
@@ -106,14 +106,20 @@
     const WHY = { over: by('이벤트가 끝나서 신청을 받지 않습니다.', 'This event has ended, so we no longer take requests.'), full: by('정한 인원이 모두 차서 신청을 더 받지 않습니다.', 'All places are taken, so we no longer take requests.'), changed: by('이벤트 내용이 바뀌었습니다. 이 페이지를 새로 열어 다시 확인해 주세요.', 'The event details have changed. Please reload this page and check them again.'), busy: by('지금 신청이 몰려 있습니다. 10분쯤 뒤에 다시 눌러 주세요.', 'Many orders are coming in right now. Please try again in about ten minutes.'), server: by('신청을 저장하지 못했습니다. 잠시 뒤에 다시 눌러 주세요.', 'We could not save your order. Please try again in a moment.') };
     let shut = false; // 이벤트가 끝나면 단추를 잠금
     form.addEventListener('submit', async (e) => {
-      e.preventDefault(); if (busy || shut) return;
+      e.preventDefault(); if (busy || shut || !regular || send.disabled) return;
       const bad = Object.keys(RULES).filter((k) => test(k)); status.textContent = '';
       if (bad.length) { (bad[0] === 'device' ? form.querySelector('[name=device]') : at(bad[0])).focus(); return; }
-      const body = { email: form.email.value.trim(), name: form.elements.name.value.trim(), device: all('[name=device]:checked', form).map((d) => d.value), memo: form.memo.value.trim(), agree: true, website: form.website.value, lang: by('ko', 'en'), ...(party ? { event: true, price: party.price } : {}) };
+      const body = { email: form.email.value.trim(), name: form.elements.name.value.trim(), device: all('[name=device]:checked', form).map((d) => d.value), memo: form.memo.value.trim(), agree: true, website: form.website.value, lang: by('ko', 'en'), ...(party ? { event: true, price: party.price } : { price: regular }) };
       busy = true; send.disabled = true; send.textContent = by('보내는 중', 'Sending'); const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 30000);
       try {
         // 구글 앱스 스크립트는 사전 확인 요청(OPTIONS)에 답하지 않으므로 글자로 보냄
         const r = await fetch(SITE.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: stop.signal }), j = await r.json();
+        if (!j.ok && j.error === 'changed' && !party) {
+          regular = null;
+          await refreshPrice();
+          if (regular) status.textContent = by('판매 가격이 변경되었습니다. 새 금액을 확인한 뒤 다시 신청해 주세요.', 'The price changed. Check the new amount and submit again.');
+          return;
+        }
         if (!j.ok) { if (RULES[j.error]) { tell(j.error, RULES[j.error]() || by('이 칸을 다시 확인해 주세요.', 'Please check this field again.')); (j.error === 'device' ? form.querySelector('[name=device]') : at(j.error)).focus(); } else { status.textContent = WHY[j.error] || WHY.server; if (/^(over|full|changed)$/.test(j.error)) { shut = true; if (party) party.stop(); } } return; }
         form.hidden = true; at('done').hidden = false; at('done-no').textContent = j.no ? by(`접수 번호 ${j.no}`, `Order ${j.no}`) : ''; at('done-text').textContent = j.again ? by('이 이메일로 이미 신청하셨습니다. 먼저 받은 신청으로 처리해 드립니다.', 'You have already applied with this email. We will handle your first request.') : party && !party.price
           ? by(`신청을 확인한 뒤 ${body.email} 주소로 인증키를 보내 드립니다. 직접 확인하고 있어서 시간이 조금 걸릴 수 있습니다.`, `We will check your request and send the key to ${body.email}. We do this by hand, so it may take a little while.`) : j.sent
@@ -121,7 +127,7 @@
           : by(`입금 안내를 ${body.email} 주소로 보내 드리겠습니다.`, `We will send the payment details to ${body.email}.`); at('done').focus();
       } catch (err) {
         status.textContent = by('신청이 갔는지 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요. 적은 내용은 그대로 있고, 두 번 눌러도 한 번만 접수됩니다.', 'We could not confirm that your order arrived. Please check your connection and try again. Your answers are still here, and pressing twice places only one order.');
-      } finally { clearTimeout(timer); busy = false; send.disabled = shut; send.textContent = press; }
+      } finally { clearTimeout(timer); busy = false; send.disabled = shut || !regular; send.textContent = press; }
     });
     return { form, shut: (why) => { shut = true; send.disabled = true; status.textContent = WHY[why]; } };
   };
@@ -134,7 +140,7 @@
   const until = (ms) => { const v = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(ms).forEach((q) => { v[q.type] = +q.value; }); const far = new Date().getTimezoneOffset() !== -540;
     return by(`${far ? '한국 시각으로 ' : ''}${v.month}월 ${v.day}일 ${v.hour}시${v.minute ? ` ${v.minute}분` : ''}까지`, `until ${new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'short', day: 'numeric' }).format(ms)}, ${(v.hour + 11) % 12 + 1}:${String(v.minute).padStart(2, '0')} ${v.hour < 12 ? 'a.m.' : 'p.m.'} (Korea time)`); };
   const hold = (party, now) => {
-    const box = $('event'), note = $('event-note'), kind = party.price ? 'sale' : 'free', name = by(party.name, party.en), money = (v) => v.toLocaleString('ko-KR'), usual = by(`${money(SITE.price)}원`, `₩${money(SITE.price)}`), cost = party.price ? by(`${money(party.price)}원`, `₩${money(party.price)}`) : by('무료', 'Free'), when = until(party.end);
+    const box = $('event'), note = $('event-note'), kind = party.price ? 'sale' : 'free', name = by(party.name, party.en), money = (v) => v.toLocaleString('ko-KR'), usual = by(`${money(regular)}원`, `₩${money(regular)}`), cost = party.price ? by(`${money(party.price)}원`, `₩${money(party.price)}`) : by('무료', 'Free'), when = until(party.end);
     const put = (tag, text, up) => { const el = document.createElement(tag); el.textContent = text; up.append(el); };
     spare.forEach((el) => { all('[data-free]', el).forEach((x) => { const t = x.dataset[kind]; if (t) x.textContent = t; }); $('event-form').append(el); }); all('[data-when]', box).forEach((el) => { el.hidden = el.dataset.when !== kind; });
     $('event-title').textContent = name; put('s', usual, $('event-price')); put('b', cost, $('event-price'));
@@ -155,7 +161,46 @@
     const tick = () => { clearTimeout(timer); if (done) return; const left = party.end - now - Math.max(performance.now() - born, Date.now() - wall); if (left > 0) { show(Math.ceil(left / 1000)); timer = setTimeout(tick, left % 1000 || 1000); return; } party.stop(); open.shut('over'); if (!open.form.hidden && !all('input:not([type=checkbox]), textarea', open.form).some((x) => x.value) && !open.form.contains(document.activeElement)) box.hidden = true; };
     const born = performance.now(), wall = Date.now(); tick(); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   };
-  if (SITE.endpoint) fetch(SITE.endpoint).then((r) => r.json()).catch(() => ({})).then((j) => { if (j.event) hold(j.event, j.now); }); // 연결하지 못하면 이벤트가 없는 것으로 봄
+  let opened = false;
+  const priceError = by('판매 가격을 확인하지 못했습니다. 잠시 뒤 새로고침해 주세요.', 'Unable to load the price. Please refresh the page in a moment.');
+  const refreshPrice = async () => {
+    if (loadingPrice || !SITE.endpoint) return;
+    loadingPrice = true;
+    const stop = new AbortController(), timeout = setTimeout(() => stop.abort(), 20000);
+    try {
+      const j = await (await fetch(SITE.endpoint, { cache: 'no-store', signal: stop.signal })).json();
+      if (!j.ok || !j.ready || !Number.isInteger(j.price) || j.price < 1 || j.price > 999999999) throw Error();
+      if (busy && regular) return;
+      const was = regular;
+      regular = j.price;
+      const digits = regular.toLocaleString('ko-KR'), label = by(digits + '원', '₩' + digits);
+      all('[data-regular], #event-price s').forEach(el => { el.textContent = label; });
+      const info = document.querySelector('script[type="application/ld+json"]');
+      if (info) {
+        const d = JSON.parse(info.textContent);
+        d.offers = [d.offers[0], { '@type': 'Offer', name: by('프로','Pro'), price: regular, priceCurrency: 'KRW' }];
+        info.textContent = JSON.stringify(d);
+      }
+      if ($('status').textContent === priceError) $('status').textContent = '';
+      if (was && was !== regular) $('status').textContent = by('판매 가격이 변경되었습니다. 새 금액을 확인한 뒤 다시 신청해 주세요.', 'The price changed. Check the new amount and submit again.');
+      if (!opened && j.event) { opened = true; hold(j.event, j.now); }
+    } catch (_) {
+      if (!regular) {
+        $('status').textContent = priceError;
+        all('[data-regular]').forEach(el => { el.textContent = by('확인 필요', 'Unavailable'); });
+      }
+    } finally {
+      clearTimeout(timeout); loadingPrice = false; $('send').disabled = busy || !regular;
+    }
+  };
+  $('send').disabled = true;
+  refreshPrice();
+  // 탭에 돌아오거나 페이지를 띄워 둔 동안 정가를 갱신한다. 전송 중에는 금액을 바꾸지 않는다.
+  const recheck = () => { if (!document.hidden && !busy && !loadingPrice && $('done').hidden) refreshPrice(); };
+  document.addEventListener('visibilitychange', recheck);
+  window.addEventListener('pageshow', e => { if (e.persisted) recheck(); });
+  setInterval(recheck, 120000);
+
 
   // ---- 가만히 두면 이 페이지에도 바다가 켜짐. 방문마다 한 번만 저절로 켜지고, 쓰는 중이거나 영상을 보는 중에는 켜지 않음
   const saver = $('saver'), sea = saver.querySelector('video'), IDLE = 30000; let idle = 0, from = null, tick = 0, born = 0, spot = null, behind = [];
