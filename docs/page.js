@@ -88,7 +88,7 @@
   // ---- 신청서: 구매신청서와 이벤트 신청서가 함께 씀. 이벤트 신청서의 칸은 이름표(id) 앞에 pre가 붙고, party는 그 이벤트
   let busy = false, loadingPrice = false, regular = null;
   const take = (form, pre, party) => {
-    const at = (id) => $(pre + id), send = at('send'), status = at('status'), press = send.textContent;
+    const at = (id) => $(pre + id), send = at('send'), status = at('status');
     const RULES = {
       email: () => { const v = form.email.value.trim(); return !v ? by('이메일을 적어 주세요.', 'Please enter your email.') : !/^[\x21-\x7e]+$/.test(v) ? by('이메일은 영문, 숫자, 기호로만 적어 주세요.', 'Use only English letters, numbers and symbols in the email.') : !/^[^@]+@[^@]+\.[^@.]{2,}$/.test(v) ? by('이메일 주소가 맞는지 확인해 주세요. (예: name@example.com)', 'Please check the email address. (Example: name@example.com)') : ''; },
       email2: () => (form.email2.value.trim().toLowerCase() === form.email.value.trim().toLowerCase() ? '' : by('위에 적은 이메일과 다릅니다.', 'This is different from the email above.')),
@@ -110,6 +110,7 @@
       const bad = Object.keys(RULES).filter((k) => test(k)); status.textContent = '';
       if (bad.length) { (bad[0] === 'device' ? form.querySelector('[name=device]') : at(bad[0])).focus(); return; }
       const body = { email: form.email.value.trim(), name: form.elements.name.value.trim(), device: all('[name=device]:checked', form).map((d) => d.value), memo: form.memo.value.trim(), agree: true, website: form.website.value, lang: by('ko', 'en'), ...(party ? { event: true, price: party.price } : { price: regular }) };
+      const press = send.textContent;
       busy = true; send.disabled = true; send.textContent = by('보내는 중', 'Sending'); const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 30000);
       try {
         // 구글 앱스 스크립트는 사전 확인 요청(OPTIONS)에 답하지 않으므로 글자로 보냄
@@ -129,7 +130,7 @@
         status.textContent = by('신청이 갔는지 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요. 적은 내용은 그대로 있고, 두 번 눌러도 한 번만 접수됩니다.', 'We could not confirm that your order arrived. Please check your connection and try again. Your answers are still here, and pressing twice places only one order.');
       } finally { clearTimeout(timer); busy = false; send.disabled = shut || !regular; send.textContent = press; }
     });
-    return { form, shut: (why) => { shut = true; send.disabled = true; status.textContent = WHY[why]; } };
+    return { form, resume: () => { shut = false; send.disabled = false; }, shut: (why) => { shut = true; send.disabled = true; status.textContent = WHY[why]; } };
   };
 
   // ---- 이벤트: 주인이 정한 기간에만 접수 코드가 알려 줌. 그때만 구매신청서를 본떠 이벤트 신청서를 만들고, 끝나는 시각에 닫음
@@ -139,10 +140,32 @@
   if (!SITE.endpoint) { $('send').disabled = true; $('status').textContent = by('구매 신청은 곧 열립니다.', 'Orders open soon.'); }
   const until = (ms) => { const v = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(ms).forEach((q) => { v[q.type] = +q.value; }); const far = new Date().getTimezoneOffset() !== -540;
     return by(`${far ? '한국 시각으로 ' : ''}${v.month}월 ${v.day}일 ${v.hour}시${v.minute ? ` ${v.minute}분` : ''}까지`, `until ${new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'short', day: 'numeric' }).format(ms)}, ${(v.hour + 11) % 12 + 1}:${String(v.minute).padStart(2, '0')} ${v.hour < 12 ? 'a.m.' : 'p.m.'} (Korea time)`); };
-  const hold = (party, now) => {
+  // 신청서와 입력값을 유지하면서 서버의 최신 행사 조건과 남은 시간을 반영한다.
+  const party = {}, buys = all('a.buy[href="#order"]');
+  let open, eventTick, active = false;
+  const hold = (next, now) => {
+    if (open && open.form.hidden) return; // 신청 완료 안내는 그대로 둔다
+    if (!next) { if (active) party.expire(); return; }
+    if (active && next.name === party.name && next.en === party.en && next.price === party.price &&
+        next.end === party.end && next.left === party.left) return;
+    const changed = open && (!active || next.price !== party.price || next.name !== party.name);
+    if (active) party.stop();
+    Object.assign(party, next);
+    active = true;
     const box = $('event'), note = $('event-note'), kind = party.price ? 'sale' : 'free', name = by(party.name, party.en), money = (v) => v.toLocaleString('ko-KR'), usual = by(`${money(regular)}원`, `₩${money(regular)}`), cost = party.price ? by(`${money(party.price)}원`, `₩${money(party.price)}`) : by('무료', 'Free'), when = until(party.end);
     const put = (tag, text, up) => { const el = document.createElement(tag); el.textContent = text; up.append(el); };
-    spare.forEach((el) => { all('[data-free]', el).forEach((x) => { const t = x.dataset[kind]; if (t) x.textContent = t; }); $('event-form').append(el); }); all('[data-when]', box).forEach((el) => { el.hidden = el.dataset.when !== kind; });
+    if (!open) {
+      spare.forEach(el => {
+        all('[data-free]', el).forEach(x => { if (!x.dataset.sale) x.dataset.sale = x.textContent; });
+        $('event-form').append(el);
+      });
+      open = take(spare[0], 'ev-', party);
+    }
+    open.resume();
+    all('[data-free]', box).forEach(x => { x.textContent = x.dataset[kind]; });
+    all('[data-when]', box).forEach(el => { el.hidden = el.dataset.when !== kind; });
+    if (changed) $('ev-status').textContent = by('이벤트가 변경되었습니다. 새 금액과 종료일을 확인해 주세요.', 'The event has changed. Please check the new price and closing date.');
+    [note, $('event-price'), $('event-count')].forEach(el => el.replaceChildren());
     $('event-title').textContent = name; put('s', usual, $('event-price')); put('b', cost, $('event-price'));
     $('event-until').textContent = by(`${when} 신청할 수 있습니다.`, `Open ${when}.`) + (party.left == null ? '' : by(` 남은 자리는 ${party.left}명입니다.`, ` ${party.left} ${party.left === 1 ? 'place' : 'places'} left.`));
     put('strong', name, note); put('span', by(`프로 ${cost}, ${when}`, `Pro ${party.price ? cost : 'for free'}, ${when}`), note);
@@ -153,15 +176,31 @@
       const v = [Math.floor(sec / 86400), Math.floor(sec / 3600) % 24, Math.floor(sec / 60) % 60, sec % 60], said = v.map((n, i) => { const c = cells[i], num = i > 1 ? String(n).padStart(2, '0') : String(n), unit = n === 1 ? UNIT[i].replace(/s$/, '') : UNIT[i]; c.el.hidden = !i && !n; if (c.b.textContent !== num) c.b.textContent = num; c.t.data = by('', ' ') + unit; return c.el.hidden ? '' : num + by('', ' ') + unit + ' '; });
       mini.textContent = said.join('') + by('남음', 'left');
     };
-    const buys = all('a.buy[href="#order"]'), open = take(spare[0], 'ev-', party); buys.forEach((a) => { a.href = '#event'; }); [box, note, $('event-tip')].forEach((el) => { el.hidden = false; }); if (location.hash === '#event') box.scrollIntoView({ behavior: 'instant' });
+    const scroll = box.hidden && location.hash === '#event';
+    buys.forEach(a => { a.href = '#event'; });
+    [box, note, $('event-tip'), count, $('event-until')].forEach(el => { el.hidden = false; });
+    if (scroll) box.scrollIntoView({ behavior: 'instant' });
     // 끝나면 안내를 거둠. 신청서를 적던 중이거나 이미 신청한 사람 앞에서는 구역을 치우지 않고 까닭만 알림
     let timer = 0, done = false;
-    party.stop = () => { done = true; clearTimeout(timer); [note, $('event-tip'), count, $('event-until')].forEach((el) => { el.hidden = true; }); buys.forEach((a) => { a.href = '#order'; }); };
+    party.stop = () => { active = false; done = true; clearTimeout(timer); [note, $('event-tip'), count, $('event-until')].forEach((el) => { el.hidden = true; }); buys.forEach((a) => { a.href = '#order'; }); };
     // 컴퓨터가 잠든 동안 performance.now가 멈추는 브라우저가 있어, 컴퓨터의 시계로 잰 것과 견주어 더 많이 지난 쪽을 씀
-    const tick = () => { clearTimeout(timer); if (done) return; const left = party.end - now - Math.max(performance.now() - born, Date.now() - wall); if (left > 0) { show(Math.ceil(left / 1000)); timer = setTimeout(tick, left % 1000 || 1000); return; } party.stop(); open.shut('over'); if (!open.form.hidden && !all('input:not([type=checkbox]), textarea', open.form).some((x) => x.value) && !open.form.contains(document.activeElement)) box.hidden = true; };
-    const born = performance.now(), wall = Date.now(); tick(); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+    party.expire = () => {
+      party.stop();
+      open.shut('over');
+      if (!open.form.hidden && !all('input:not([type=checkbox]), textarea', open.form).some(x => x.value) && !open.form.contains(document.activeElement)) box.hidden = true;
+    };
+    const born = performance.now(), wall = Date.now();
+    eventTick = () => {
+      clearTimeout(timer);
+      if (done) return;
+      const left = party.end - now - Math.max(performance.now() - born, Date.now() - wall);
+      if (left <= 0) { party.expire(); return; }
+      show(Math.ceil(left / 1000));
+      timer = setTimeout(eventTick, left % 1000 || 1000);
+    };
+    eventTick();
   };
-  let opened = false;
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && active) eventTick(); });
   const priceError = by('판매 가격을 확인하지 못했습니다. 잠시 뒤 새로고침해 주세요.', 'Unable to load the price. Please refresh the page in a moment.');
   const refreshPrice = async () => {
     if (loadingPrice || !SITE.endpoint) return;
@@ -183,7 +222,7 @@
       }
       if ($('status').textContent === priceError) $('status').textContent = '';
       if (was && was !== regular) $('status').textContent = by('판매 가격이 변경되었습니다. 새 금액을 확인한 뒤 다시 신청해 주세요.', 'The price changed. Check the new amount and submit again.');
-      if (!opened && j.event) { opened = true; hold(j.event, j.now); }
+      hold(j.event, j.now);
     } catch (_) {
       if (!regular) {
         $('status').textContent = priceError;
@@ -195,7 +234,7 @@
   };
   $('send').disabled = true;
   refreshPrice();
-  // 탭에 돌아오거나 페이지를 띄워 둔 동안 정가를 갱신한다. 전송 중에는 금액을 바꾸지 않는다.
+  // 탭에 돌아오거나 페이지를 띄워 둔 동안 정가와 이벤트를 갱신한다. 전송 중에는 금액을 바꾸지 않는다.
   const recheck = () => { if (!document.hidden && !busy && !loadingPrice && $('done').hidden) refreshPrice(); };
   document.addEventListener('visibilitychange', recheck);
   window.addEventListener('pageshow', e => { if (e.persisted) recheck(); });
