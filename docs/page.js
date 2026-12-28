@@ -150,7 +150,11 @@
   let open, eventTick, active = false;
   const hold = (next, now) => {
     if (open && open.form.hidden) return; // 신청 완료 안내는 그대로 둔다
-    if (!next) { if (active) party.expire(); return; }
+    if (!next) {
+      if (active) party.expire();
+      if (party.proof && !$('full-promotions').hidden) $('event').hidden = true;
+      return;
+    }
     if (active && next.id === party.id && next.name === party.name && next.en === party.en && next.price === party.price &&
         next.end === party.end && next.left === party.left) return;
     const changed = open && (!active || next.price !== party.price || next.name !== party.name);
@@ -254,6 +258,30 @@
     meter.style.cssText = 'display:block;width:100%;height:.65rem;margin-top:.35rem;accent-color:currentColor';
     meter.setAttribute('aria-hidden','true');
     seats.append(amount,meter); closing.after(seats);
+    const full = make('div');
+    full.id = 'full-promotions'; full.hidden = true; full.setAttribute('role','status');
+    full.style.cssText = 'margin:0 0 1.25rem;text-align:left;line-height:1.6;font-size:1rem;word-break:keep-all;overflow-wrap:anywhere';
+    const showFull = (items, anchor) => {
+      const messages = items.map(o => {
+        const limit = o.limit.toLocaleString('en-US');
+        const title = by(o.name, o.en || o.name);
+        return by(`‘${title}’ · 정원 마감\n모집 인원 ${limit}명이 모두 차서 신청을 마감했습니다. 참여해 주셔서 감사합니다.`,
+          `${title} · Applications closed\nAll ${limit} places have been filled. Thank you for your interest.`);
+      });
+      if (full.nextSibling !== anchor) anchor.before(full);
+      if (full.textContent === messages.join('')) return;
+      full.hidden = !messages.length;
+      full.replaceChildren(...messages.map(text => {
+        const notice = make('div'), [title, message] = text.split('\n');
+        notice.style.cssText = 'margin:.6rem 0;padding:.9rem 1rem;border-left:4px solid #aa6319;border-radius:7px;background:#fff3db;color:#663907';
+        notice.append(make('strong', title), make('br'), message);
+        return notice;
+      }));
+    };
+    const autoClose = make('div'), autoText = by('※ 모집 인원이 모두 차면 자동으로 마감됩니다.', '※ Applications close automatically when all places are filled.');
+    autoClose.style.cssText = 'font-size:.94rem;margin-top:.35rem;font-weight:600';
+    autoClose.hidden = true;
+    seats.append(autoClose);
     const placesFor = ({ count, left, limit }) => {
       if (left == null) return by('인원 무제한', 'No participant limit');
       if (!Number.isInteger(count) || !Number.isInteger(limit)) return by(left + '명 남음', left + ' left');
@@ -263,6 +291,8 @@
     };
     const showSeats = offer => {
       seats.hidden = offer?.left == null;
+      autoClose.hidden = !(offer?.proof && offer.limit > 0 && offer.left > 0);
+      autoClose.textContent = autoClose.hidden ? '' : autoText;
       amount.textContent = seats.hidden ? '' : placesFor(offer);
       meter.hidden = !offer?.limit;
       meter.style.display = meter.hidden ? 'none' : 'block';
@@ -284,15 +314,20 @@
     const clear = () => { error.textContent = ''; input.removeAttribute('aria-invalid'); };
     input.addEventListener('input', clear);
     const privacy = form.querySelector('dd[data-free]'), original = privacy?.dataset.free;
+    let prior;
     let selected, alarm;
     const load = (j) => {
       if (form.hidden && j.ready) return;
       clearTimeout(alarm);
       const choices = j.ready ? (j.events || (j.event ? [j.event] : [])) : [];
+      const closed = j.ready ? (j.fullPromotions || []) : [];
+      showFull(closed, choices.length ? box : $('order-title'));
       const wall = Date.now(), now = () => j.now + Math.max(0, Date.now() - wall);
       const pick = (next, manual) => {
         if (busy && regular) return;
         const changed = selected !== undefined && selected !== (next?.id ?? null);
+        const justFilled = changed && prior?.proof && closed.some(o => o.name === prior.name && o.end === prior.end);
+        prior = next;
         selected = next?.id ?? null;
         if (changed) { form.agree.checked = false; clear(); input.value = ''; }
         apply(next, now());
@@ -308,6 +343,7 @@
         proof.hidden = input.disabled = !needed; input.required = needed;
         if (privacy && next && !next.price) privacy.textContent = original + (needed ? by(', 홍보 게시물 링크', ', link to your public post') : '');
         if (manual) status.textContent = '';
+        else if (justFilled) status.textContent = by('선택한 무료 홍보 이벤트는 정원이 차서 마감되었습니다. 다른 신청을 하려면 행사와 금액을 다시 확인해 주세요.', 'The promotion you chose is full. Check the new offer and price before submitting another request.');
         else if (changed) status.textContent = by('신청 조건이 바뀌었습니다. 행사와 금액을 확인하고 다시 동의해 주세요.', 'The offer changed. Check the event and price and confirm your consent again.');
         for (const radio of box.querySelectorAll('input')) {
           const chosen = choices[Number(radio.value)] === next;
@@ -336,17 +372,18 @@
         });
       }
       pick(choices.find(o => o.id === selected) || choices[0] || null, false);
-      if (choices.length) {
+      // 마감 안내도 원래 종료 시각이 지나면 거둔다.
+      if (choices.length || closed.length) {
         const expire = () => {
           if (form.hidden) return;
           if (busy) { alarm = setTimeout(expire, 1000); return; }
-          const remaining = choices.filter(o => o.end > now());
-          if (remaining.length < choices.length) {
-            load({ ...j, now: now(), events: remaining });
+          const at = now(), remaining = choices.filter(o => o.end > at), notices = closed.filter(o => o.end > at);
+          if (remaining.length < choices.length || notices.length < closed.length) {
+            load({ ...j, now: at, events: remaining, fullPromotions: notices });
             refresh();
           }
         };
-        const delay = Math.min(...choices.map(o => o.end)) - now();
+        const delay = Math.min(...choices.concat(closed).map(o => o.end)) - now();
         if (delay < 2147483000) alarm = setTimeout(expire, Math.max(50, delay + 20));
       }
     };
@@ -364,6 +401,12 @@
     const received = seats => {
       box.hidden = true;
       if (seats) showSeats(seats);
+      if (prior?.proof && seats?.left === 0) {
+        clearTimeout(alarm);
+        guide.hidden = closing.hidden = true;
+        amount.textContent = by('신청이 접수되었습니다. 이번 신청으로 정원이 모두 찼습니다.', 'Your application was received and filled the last place.') + ' ' + placesFor(seats);
+        party.stop();
+      }
     };
     return { load, attach, received, lock: on => box.querySelectorAll('input').forEach(el => { el.disabled = on; }) };
   };
