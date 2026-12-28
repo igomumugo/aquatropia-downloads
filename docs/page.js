@@ -77,11 +77,11 @@
   };
   new IntersectionObserver(async (list, me) => {
     if (!list.some((e) => e.isIntersecting)) return; me.disconnect();
-    const kept = store.get('latest'); if (kept) { link(JSON.parse(kept)); return; }
+    const kept = store.get('latest-device-v1'); if (kept) { link(JSON.parse(kept)); return; }
     try {
       const r = await fetch(`https://api.github.com/repos/${SITE.repo}/releases/latest`); if (!r.ok) return;
       const j = await r.json(), find = (re) => ((j.assets || []).find((f) => re.test(f.name)) || {}).name || '', v = { tag: j.tag_name, mac: find(/mac/i), win: find(/windows/i) };
-      store.set('latest', JSON.stringify(v)); link(v);
+      store.set('latest-device-v1', JSON.stringify(v)); link(v);
     } catch (e) { /* 단추는 최신 릴리스 쪽을 그대로 가리킴 */ }
   }, { rootMargin: '400px' }).observe($('download'));
 
@@ -104,6 +104,8 @@
       el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => { if (at(k + '-error').textContent) test(k); });
     }); });
     const WHY = {
+      'event-code': by('앱을 최신 버전으로 업데이트하고 이 페이지를 새로 연 다음 기기 확인 코드를 다시 복사해 주세요.', 'Update the app, reload this page and copy your device code again.'),
+      'free-computer': by('이 컴퓨터로 이미 이 앱의 무료 이벤트에 신청하셨습니다. 이메일을 바꿔도 다시 신청할 수 없습니다.', 'This computer has already been used for a free event for this app. Changing the email address does not allow another entry.'),
       'free-email': by('이 이메일로 이 앱의 무료 이벤트에 이미 신청하셨습니다. 다른 무료 이벤트에는 중복으로 신청할 수 없습니다.', 'This email address has already been used for a free event for this app. Only one free application is allowed.'),
       'free-link': by('이 앱의 무료 이벤트에 이미 사용된 게시물 링크입니다. 다른 게시물의 링크를 입력해 주세요.', 'This post has already been used for a free event for this app. Please enter a link to a different post.'),
       proof: by('홍보 게시물 주소를 확인해 주세요.', 'Please check the link to your post.'), over: by('이벤트가 끝나서 신청을 받지 않습니다.', 'This event has ended, so we no longer take requests.'), full: by('정한 인원이 모두 차서 신청을 더 받지 않습니다.', 'All places are taken, so we no longer take requests.'), changed: by('이벤트 내용이 바뀌었습니다. 이 페이지를 새로 열어 다시 확인해 주세요.', 'The event details have changed. Please reload this page and check them again.'), busy: by('지금 신청이 몰려 있습니다. 10분쯤 뒤에 다시 눌러 주세요.', 'Many orders are coming in right now. Please try again in about ten minutes.'), server: by('신청을 저장하지 못했습니다. 잠시 뒤에 다시 눌러 주세요.', 'We could not save your order. Please try again in a moment.') };
@@ -313,6 +315,22 @@
     proof.append(label, input, hint, error, review); form.memo.closest('.field').before(proof);
     const clear = () => { error.textContent = ''; input.removeAttribute('aria-invalid'); };
     input.addEventListener('input', clear);
+    const codeBox = make('div'), code = make('input'), codeError = make('p');
+    codeBox.className = 'field wide'; codeBox.hidden = code.disabled = true;
+    const codeLabel = make('label', by('기기 확인 코드 (필수)', 'Device code (required)'));
+    code.id = codeLabel.htmlFor = 'event-code'; code.name = 'eventCode'; code.type = 'text';
+    code.placeholder = by('앱에서 복사한 코드를 붙여 넣어 주세요', 'Paste the code from the app');
+    code.autocomplete = 'off'; code.spellcheck = false; code.maxLength = 80;
+    code.style.cssText = 'width:100%;min-width:0;box-sizing:border-box;font-size:1rem';
+    const help = make('p', by(
+      '신청할 컴퓨터에서 아쿠아트로피아 2.7 이상을 열고 설정 → ‘무료 이벤트 코드 복사’를 누르세요. 일반 무료·홍보 이벤트를 합쳐 앱별로 컴퓨터 한 대당 한 번만 신청할 수 있습니다. 원본 기기 번호는 전송하지 않습니다.',
+      'On the computer you will use, open Aquatropia 2.7 or later. In Settings, click “Copy free event code”. You can enter only once per computer across all free events for this app. The original hardware ID stays on your computer.'));
+    help.id = 'event-code-hint'; help.className = 'hint'; help.style.overflowWrap = 'anywhere';
+    codeError.className = 'error'; codeError.id = 'event-code-error'; codeError.setAttribute('role','alert');
+    code.setAttribute('aria-describedby','event-code-hint event-code-error');
+    codeBox.append(codeLabel,code,help,codeError); proof.before(codeBox);
+    const clearCode = () => { codeError.textContent = ''; code.removeAttribute('aria-invalid'); };
+    code.addEventListener('input',clearCode);
     const privacy = form.querySelector('dd[data-free]'), original = privacy?.dataset.free;
     let prior;
     let selected, alarm;
@@ -341,6 +359,10 @@
         }).join('\n').trim() : detail;
         guide.hidden = !guide.textContent;
         proof.hidden = input.disabled = !needed; input.required = needed;
+        const free = next?.price === 0;
+        codeBox.hidden = code.disabled = !free; code.required = free;
+        if (!free || changed) clearCode();
+        if (!free) code.value = '';
         if (privacy && next && !next.price) privacy.textContent = original + (needed ? by(', 홍보 게시물 링크', ', link to your public post') : '');
         if (manual) status.textContent = '';
         else if (justFilled) status.textContent = by('선택한 무료 홍보 이벤트는 정원이 차서 마감되었습니다. 다른 신청을 하려면 행사와 금액을 다시 확인해 주세요.', 'The promotion you chose is full. Check the new offer and price before submitting another request.');
@@ -389,6 +411,14 @@
     };
     const attach = (body, event) => {
       body.eventId = event.id;
+      if (event.price === 0) {
+        const value = code.value.replace(/[-\s]/g,'').toUpperCase();
+        if (!/^A1[0-9A-F]{32}$/.test(value)) {
+          codeError.textContent = by('이 앱의 설정에서 ‘무료 이벤트 코드 복사’를 누른 뒤 붙여 넣어 주세요.', 'Paste the free event code from this app’s settings.');
+          code.setAttribute('aria-invalid','true'); code.focus(); return false;
+        }
+        body.eventCode = value;
+      }
       if (!event.proof) return true;
       const url = input.value.trim();
       if (!/^https?:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}(?:[/?#].*)?$/i.test(url) ||
@@ -399,6 +429,7 @@
       body.proofUrl = url; return true;
     };
     const received = seats => {
+      code.value = ''; clearCode();
       box.hidden = true;
       if (seats) showSeats(seats);
       if (prior?.proof && seats?.left === 0) {
