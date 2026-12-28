@@ -273,9 +273,14 @@
     input.autocomplete = 'off'; label.htmlFor = input.id;
     const hint = make('p', by('앱을 소개한 공개 게시물 주소를 입력해 주세요. 이 앱의 무료 이벤트에 사용한 게시물은 다시 제출할 수 없습니다. 내용을 확인한 뒤 무료 인증키를 보내 드립니다.', 'Paste the public URL of your post about the app. Each post can be used only once across all free events for this app. We’ll email your free key after reviewing it.'));
     hint.className = 'hint'; hint.id = 'proof-hint'; error.className = 'error'; error.id = 'proof-error'; error.setAttribute('role','alert');
-    input.setAttribute('aria-describedby','proof-hint proof-error');
+    const reviewKo = '글의 길이보다는 직접 사용해 보신 경험과 진솔한 소개를 중요하게 생각합니다. 단순한 링크 공유나 형식적인 게시물은 무료 인증키 발급 대상에서 제외될 수 있으니 양해 부탁드립니다.';
+    const reviewEn = 'What matters most is your own experience with the app and an honest account of it, regardless of how much you write. Please note that simply sharing a link or posting a generic description may not qualify you for a free key.';
+    const review = make('strong', '※ ' + by(reviewKo, reviewEn));
+    review.id = 'proof-review';
+    review.style.cssText = 'display:block;margin:.8rem 0 0;padding:.8rem 1rem;border-left:4px solid #b66a19;border-radius:6px;background:#fff3db;color:#683809;font-size:.95rem;font-weight:700;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere;text-align:left';
+    input.setAttribute('aria-describedby','proof-hint proof-review proof-error');
     proof.className = 'field wide'; proof.hidden = input.disabled = true;
-    proof.append(label, input, hint, error); form.memo.closest('.field').before(proof);
+    proof.append(label, input, hint, error, review); form.memo.closest('.field').before(proof);
     const clear = () => { error.textContent = ''; input.removeAttribute('aria-invalid'); };
     input.addEventListener('input', clear);
     const privacy = form.querySelector('dd[data-free]'), original = privacy?.dataset.free;
@@ -292,9 +297,14 @@
         if (changed) { form.agree.checked = false; clear(); input.value = ''; }
         apply(next, now());
         showSeats(next);
-        guide.textContent = next ? by(next.detail, next.detailEn || next.detail) || '' : '';
-        guide.hidden = !guide.textContent;
         const needed = !!next?.proof;
+        const detail = next ? by(next.detail, next.detailEn || next.detail) || '' : '';
+        // 기본 설명에 있는 동일한 안내는 링크 아래에서 한 번만 보여 준다.
+        guide.textContent = needed ? detail.split('\n').filter(line => {
+          const text = line.trim().replace(/^※\s*/, '');
+          return text !== reviewKo && text !== reviewEn;
+        }).join('\n').trim() : detail;
+        guide.hidden = !guide.textContent;
         proof.hidden = input.disabled = !needed; input.required = needed;
         if (privacy && next && !next.price) privacy.textContent = original + (needed ? by(', 홍보 게시물 링크', ', link to your public post') : '');
         if (manual) status.textContent = '';
