@@ -103,7 +103,10 @@
       el.addEventListener('blur', () => { if (el.type !== 'checkbox' && el.value.trim()) test(k); });
       el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => { if (at(k + '-error').textContent) test(k); });
     }); });
-    const WHY = { proof: by('홍보 게시물 주소를 확인해 주세요.', 'Please check the link to your post.'), over: by('이벤트가 끝나서 신청을 받지 않습니다.', 'This event has ended, so we no longer take requests.'), full: by('정한 인원이 모두 차서 신청을 더 받지 않습니다.', 'All places are taken, so we no longer take requests.'), changed: by('이벤트 내용이 바뀌었습니다. 이 페이지를 새로 열어 다시 확인해 주세요.', 'The event details have changed. Please reload this page and check them again.'), busy: by('지금 신청이 몰려 있습니다. 10분쯤 뒤에 다시 눌러 주세요.', 'Many orders are coming in right now. Please try again in about ten minutes.'), server: by('신청을 저장하지 못했습니다. 잠시 뒤에 다시 눌러 주세요.', 'We could not save your order. Please try again in a moment.') };
+    const WHY = {
+      'free-email': by('이 이메일로 이 앱의 무료 이벤트에 이미 신청하셨습니다. 다른 무료 이벤트에는 중복으로 신청할 수 없습니다.', 'This email address has already been used for a free event for this app. Only one free application is allowed.'),
+      'free-link': by('이 앱의 무료 이벤트에 이미 사용된 게시물 링크입니다. 다른 게시물의 링크를 입력해 주세요.', 'This post has already been used for a free event for this app. Please enter a link to a different post.'),
+      proof: by('홍보 게시물 주소를 확인해 주세요.', 'Please check the link to your post.'), over: by('이벤트가 끝나서 신청을 받지 않습니다.', 'This event has ended, so we no longer take requests.'), full: by('정한 인원이 모두 차서 신청을 더 받지 않습니다.', 'All places are taken, so we no longer take requests.'), changed: by('이벤트 내용이 바뀌었습니다. 이 페이지를 새로 열어 다시 확인해 주세요.', 'The event details have changed. Please reload this page and check them again.'), busy: by('지금 신청이 몰려 있습니다. 10분쯤 뒤에 다시 눌러 주세요.', 'Many orders are coming in right now. Please try again in about ten minutes.'), server: by('신청을 저장하지 못했습니다. 잠시 뒤에 다시 눌러 주세요.', 'We could not save your order. Please try again in a moment.') };
     let shut = false; // 이벤트가 끝나면 단추를 잠금
     form.addEventListener('submit', async (e) => {
       e.preventDefault(); if (busy || shut || !regular || send.disabled) return;
@@ -246,7 +249,7 @@
     const label = make('label', by('홍보 게시물 링크 (필수)', 'Link to your public post (required)'));
     input.type = 'url'; input.id = 'proof-url'; input.name = 'proofUrl'; input.maxLength = 2048; input.placeholder = 'https://…';
     input.autocomplete = 'off'; label.htmlFor = input.id;
-    const hint = make('p', by('앱을 소개한 공개 게시물 주소를 입력해 주세요. 내용을 확인한 뒤 무료 인증키를 보내 드립니다.', 'Paste the public URL of your post about the app. We’ll email your free key after reviewing it.'));
+    const hint = make('p', by('앱을 소개한 공개 게시물 주소를 입력해 주세요. 이 앱의 무료 이벤트에 사용한 게시물은 다시 제출할 수 없습니다. 내용을 확인한 뒤 무료 인증키를 보내 드립니다.', 'Paste the public URL of your post about the app. Each post can be used only once across all free events for this app. We’ll email your free key after reviewing it.'));
     hint.className = 'hint'; hint.id = 'proof-hint'; error.className = 'error'; error.id = 'proof-error'; error.setAttribute('role','alert');
     input.setAttribute('aria-describedby','proof-hint proof-error');
     proof.className = 'field wide'; proof.hidden = input.disabled = true;
