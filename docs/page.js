@@ -126,6 +126,7 @@
           return;
         }
         if (!j.ok) { if (RULES[j.error]) { tell(j.error, RULES[j.error]() || by('이 칸을 다시 확인해 주세요.', 'Please check this field again.')); (j.error === 'device' ? form.querySelector('[name=device]') : at(j.error)).focus(); } else { status.textContent = WHY[j.error] || WHY.server; if (/^(over|full|changed)$/.test(j.error)) { shut = true; if (party) { party.stop(); setTimeout(refreshPrice, 0); } } } return; }
+        if (party) choices.received(j.seats);
         form.hidden = true; at('done').hidden = false; at('done-no').textContent = j.no ? by(`접수 번호 ${j.no}`, `Order ${j.no}`) : ''; at('done-text').textContent = j.again ? by('이 이메일로 이미 신청하셨습니다. 먼저 받은 신청으로 처리해 드립니다.', 'You have already applied with this email. We will handle your first request.') : party && !party.price
           ? by(`신청을 확인한 뒤 ${body.email} 주소로 인증키를 보내 드립니다. 직접 확인하고 있어서 시간이 조금 걸릴 수 있습니다.`, `We will check your request and send the key to ${body.email}. We do this by hand, so it may take a little while.`) : j.sent
           ? by(`계좌번호와 예금주 이름을 ${body.email} 주소로 보냈습니다.`, `We sent the account number and account holder to ${body.email}. Once we confirm your payment, your key comes to the same address.`)
@@ -171,7 +172,7 @@
     if (changed) $('ev-status').textContent = by('이벤트가 변경되었습니다. 새 금액과 종료일을 확인해 주세요.', 'The event has changed. Please check the new price and closing date.');
     [note, $('event-price'), $('event-count')].forEach(el => el.replaceChildren());
     $('event-title').textContent = name; put('s', usual, $('event-price')); put('b', cost, $('event-price'));
-    $('event-until').textContent = by(`${when} 신청할 수 있습니다.`, `Open ${when}.`) + (party.left == null ? '' : by(` 남은 자리는 ${party.left}명입니다.`, ` ${party.left} ${party.left === 1 ? 'place' : 'places'} left.`));
+    $('event-until').textContent = by(`${when} 신청할 수 있습니다.`, `Open ${when}.`);
     put('strong', name, note); put('span', by(`프로 ${cost}, ${when}`, `Pro ${party.price ? cost : 'for free'}, ${when}`), note);
     // 남은 시간. 알림은 통째로 링크라, 초마다 바뀌는 글자를 화면 읽기 프로그램이 링크 이름으로 읽지 않게 함
     const UNIT = by(['일', '시간', '분', '초'], ['days', 'hours', 'min', 'sec']), count = $('event-count'), cells = UNIT.map((u) => { const el = document.createElement('span'), b = document.createElement('b'), t = document.createTextNode(u); el.append(b, t); count.append(el, ' '); return { el, b, t }; });
@@ -246,6 +247,27 @@
     guide.id = 'event-description'; guide.hidden = true; guide.setAttribute('aria-live','polite');
     guide.style.cssText = 'margin:1rem 0 1.4rem;padding: .3rem 0 .3rem 1rem;border-left:3px solid currentColor;white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem;line-height:1.7;text-align:left';
     closing.after(guide);
+    const seats = make('div'), amount = make('div'), meter = make('progress');
+    seats.id = 'event-seats'; seats.hidden = true;
+    seats.style.cssText = 'margin:.8rem 0 1.2rem;font-size:.95rem;font-weight:600;line-height:1.6;font-variant-numeric:tabular-nums;word-break:keep-all';
+    amount.setAttribute('aria-live','polite');
+    meter.style.cssText = 'display:block;width:100%;height:.65rem;margin-top:.35rem;accent-color:currentColor';
+    meter.setAttribute('aria-hidden','true');
+    seats.append(amount,meter); closing.after(seats);
+    const placesFor = ({ count, left, limit }) => {
+      if (left == null) return by('인원 무제한', 'No participant limit');
+      if (!Number.isInteger(count) || !Number.isInteger(limit)) return by(left + '명 남음', left + ' left');
+      const n = value => value.toLocaleString('en-US');
+      return by(`참여 ${n(count)}명 · 남은 자리 ${n(left)}명 · 정원 ${n(limit)}명`,
+        `${n(count)} joined · ${n(left)} left · ${n(limit)} total`);
+    };
+    const showSeats = offer => {
+      seats.hidden = offer?.left == null;
+      amount.textContent = seats.hidden ? '' : placesFor(offer);
+      meter.hidden = !offer?.limit;
+      meter.style.display = meter.hidden ? 'none' : 'block';
+      if (!meter.hidden) { meter.max = offer.limit; meter.value = offer.count; }
+    };
     const label = make('label', by('홍보 게시물 링크 (필수)', 'Link to your public post (required)'));
     input.type = 'url'; input.id = 'proof-url'; input.name = 'proofUrl'; input.maxLength = 2048; input.placeholder = 'https://…';
     input.autocomplete = 'off'; label.htmlFor = input.id;
@@ -269,6 +291,7 @@
         selected = next?.id ?? null;
         if (changed) { form.agree.checked = false; clear(); input.value = ''; }
         apply(next, now());
+        showSeats(next);
         guide.textContent = next ? by(next.detail, next.detailEn || next.detail) || '' : '';
         guide.hidden = !guide.textContent;
         const needed = !!next?.proof;
@@ -294,7 +317,7 @@
           radio.style.cssText = 'width:1.1rem;height:1.1rem;flex:none;margin:0;accent-color:var(--ink)';
           card.style.cssText = 'display:flex;cursor:pointer;align-items:center;gap:.8rem;border:1px solid;border-radius:12px;margin-top:.55rem;padding:.85rem;text-align:left;line-height:1.5;overflow-wrap:anywhere';
           const cost = offer.proof ? by('무료 · 홍보 인증','Free · post required') : !offer.price ? by('무료','Free') : by(offer.price.toLocaleString('ko-KR') + '원','KRW ' + offer.price.toLocaleString('en-US'));
-          const places = offer.left == null ? by('인원 무제한','No participant limit') : by(offer.left + '명 남음',offer.left + ' left');
+          const places = placesFor(offer);
           const info = make('small', until(offer.end) + ' · ' + places);
           info.style.cssText = 'display:block;font-size:.88rem;line-height:1.5;margin-top:.25rem';
           lines.append(make('strong', by(offer.name,offer.en) + ' · ' + cost), info);
@@ -328,7 +351,11 @@
       }
       body.proofUrl = url; return true;
     };
-    return { load, attach, lock: on => box.querySelectorAll('input').forEach(el => { el.disabled = on; }) };
+    const received = seats => {
+      box.hidden = true;
+      if (seats) showSeats(seats);
+    };
+    return { load, attach, received, lock: on => box.querySelectorAll('input').forEach(el => { el.disabled = on; }) };
   };
 
 
