@@ -70,7 +70,7 @@ button { cursor: pointer; }
   linear-gradient(180deg, rgba(3, 34, 54, .74), rgba(3, 34, 54, .4) 9%, rgba(3, 34, 54, 0) 22%),
   linear-gradient(78deg, rgba(3, 34, 54, .8), rgba(3, 34, 54, .52) var(--shade), rgba(3, 34, 54, 0) calc(var(--shade) + 32%)),
   linear-gradient(0deg, var(--reef), rgba(10, 74, 98, .9) 13%, rgba(10, 74, 98, .55) 27%, rgba(10, 74, 98, 0) 46%); }
-:lang(en) .hero { --shade: 46%; } /* 영문 제목은 더 길어 그늘도 더 넓게 */
+:lang(en) .hero { --shade: 56%; } /* 영문 제목은 더 길어 그늘도 더 넓게 */
 .hero-words, .dock, .hero-foot { position: relative; z-index: 3; }
 .hero-words { margin: auto 0; padding-bottom: clamp(1.75rem, 4vh, 3.5rem); }
 .hero h1 { font-size: clamp(2.45rem, min(6.4vw, 11.5vh), 6.25rem); line-height: 1.18; letter-spacing: -.035em; text-shadow: 0 0 .35em rgba(3, 34, 54, .4); }
@@ -275,6 +275,11 @@ footer :focus-visible { outline-color: #fff; }
 .saver-out { position: absolute; left: var(--edge); bottom: 1.75rem; font-size: .9375rem; text-shadow: 0 0 .6em rgba(2, 26, 42, .9); }
 @keyframes rise { from { opacity: 0; } }
 
+/* 이벤트를 하는 동안 영문 제목이 알림 카드 밑으로 들어가지 않게 함 */
+@media (min-width: 861px) and (max-width: 1320px) {
+  :lang(en) .event-note { max-width: 34vw; }
+  :lang(en) .event-note:not([hidden]) ~ .hero-words h1 { font-size: clamp(2.45rem, min(5.4vw, 11.5vh), 6.25rem); }
+}
 @media (max-width: 1180px) {
   .dock { grid-template-columns: minmax(0, 1fr); }
   .scene-say { min-height: 5.6em; max-width: 34rem; }
@@ -289,7 +294,7 @@ footer :focus-visible { outline-color: #fff; }
   .price { position: static; }
   .hero { padding-top: max(16rem, 44vw); }
   .hero .fill { height: max(27rem, 62vw); object-position: 70% 50%; }
-  .hero .fill[data-name=night] { object-position: 32% 50%; }
+  .hero .fill[data-name=night] { object-position: 90% 50%; } /* 빛나는 해파리가 오른쪽에 모여 있음 */
   .hero::after { height: max(27rem, 62vw); bottom: auto; background: linear-gradient(180deg, rgba(3, 34, 54, .78), rgba(3, 34, 54, .5) 13%, rgba(3, 34, 54, 0) 30%), linear-gradient(0deg, var(--reef), rgba(10, 74, 98, .84) 26%, rgba(10, 74, 98, .35) 45%, rgba(10, 74, 98, 0) 60%); }
   .hero-words { margin-bottom: 0; }
   .scenes { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 8.75rem; margin: 0 calc(var(--edge) * -1); padding: .4rem var(--edge) .25rem; overflow-x: auto; scroll-padding: 0 var(--edge); scrollbar-width: none; }
