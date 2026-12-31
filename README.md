@@ -11,7 +11,7 @@
 - **맥** (macOS 11 이상, 인텔·애플 실리콘): `Aquatropia-mac-….zip`을 풀고 `Aquatropia.saver`를 두 번 클릭해 설치합니다. 그다음 시스템 설정의 화면 보호기에서 Aquatropia를 고릅니다. 애플 공증을 받은 파일입니다.
 - **윈도우** (10 이상, 64비트): `Aquatropia-windows-…-setup.exe`를 실행해 설치합니다. 경고 창이 뜨면 아래의 [윈도우에서 경고 창이 뜰 때](#윈도우에서-경고-창이-뜰-때)를 봐 주세요.
 
-1.3부터는 더 새로운 버전이 나오면 설정 창에서 알려 주고 바로 내려받을 수 있습니다.
+더 새로운 버전이 나오면 설정 창에서 알려 줍니다. 3.1부터는 **내려받기**를 누르면 설정 창이 바로 받고, 다 받으면 **설치하기**로 이어집니다. 3.0까지는 브라우저가 파일을 받습니다. 윈도우에서는 받은 파일을 열기 전에 설정 창을 닫아 주세요.
 
 ## 윈도우에서 경고 창이 뜰 때
 
@@ -48,7 +48,7 @@ Aquatropia is an ocean screen saver for macOS 11 or later and Windows 10 or late
 - **Mac**: unzip, double-click `Aquatropia.saver`, then choose Aquatropia in System Settings. Notarized by Apple.
 - **Windows**: run the setup file. If a warning appears, see below.
 
-From 1.3 on, the settings window tells you when a newer version is out and lets you download it.
+The settings window tells you when a newer version is out. From 3.1 on, **Download** gets the file right in the settings window and then changes to **Install**. In 3.0 and earlier your browser downloads it; on Windows, close the settings window before opening the file.
 
 ### If Windows shows a warning
 
